@@ -5,7 +5,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import ContactIcon from "@/components/contact/icons";
-import { DISCORD_URL } from "@/lib/site";
+import { DISCORD_URL, JUNIOR_URL } from "@/lib/site";
 import { cn } from "@/utils/cn";
 
 type NavLink = { label: string; href: string | null; disabled?: boolean };
@@ -18,7 +18,7 @@ const navLinks: NavLink[] = [
   { label: "Контакт", href: "/kontakt" },
 ];
 
-const linkBase = "rounded-full px-4 py-2.5 text-[15px] font-bold transition";
+const linkBase = "rounded-full px-3 xl:px-4 py-2.5 text-[15px] font-bold transition";
 const linkIdle = "text-ink hover:bg-teal-lt/70 hover:text-teal-dk";
 const linkActive = "bg-teal-lt text-teal-dk";
 
@@ -115,14 +115,26 @@ export function Navbar() {
           </div>
 
           <a
+            href={JUNIOR_URL}
+            aria-label="Kodrum Junior: курсеви за деца и тинејџери"
+            className="hidden h-10 items-center gap-1.5 rounded-full bg-yellow px-4 text-[14px] font-extrabold text-ink shadow-[0_3px_0_rgba(0,0,0,.18)] transition hover:brightness-105 sm:inline-flex sm:px-5 sm:text-[15px]"
+          >
+            Junior
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden>
+              <path d="M7 17 17 7M9 7h8v8" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </a>
+
+          <a
             href={DISCORD_URL}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Приклучи се на Discord заедницата"
-            className="hidden h-10 items-center gap-2 rounded-full bg-teal px-4 text-[14px] font-extrabold text-white shadow-[0_3px_0_var(--color-teal-dk)] transition hover:brightness-110 sm:inline-flex sm:px-5 sm:text-[15px]"
+            className="hidden h-10 items-center gap-2 rounded-full bg-teal px-4 text-[14px] font-extrabold text-white shadow-[0_3px_0_var(--color-teal-dk)] transition hover:brightness-110 sm:inline-flex sm:px-5 sm:text-[15px] lg:max-xl:px-3"
           >
             <ContactIcon name="discord" className="h-[18px] w-[18px]" />
-            Discord
+            {/* icon only at 1024-1279px, where the links and both buttons do not fit with the label */}
+            <span className="lg:max-xl:hidden">Discord</span>
           </a>
 
           <button
@@ -190,6 +202,17 @@ export function Navbar() {
                   )}
                 </li>
               ))}
+              <li className="sm:hidden">
+                <a
+                  href={JUNIOR_URL}
+                  className="mt-1 flex items-center justify-center gap-2 rounded-2xl bg-yellow px-4 py-3 text-[16px] font-extrabold text-ink shadow-[0_3px_0_rgba(0,0,0,.18)]"
+                >
+                  Kodrum Junior
+                  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden>
+                    <path d="M7 17 17 7M9 7h8v8" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </a>
+              </li>
               <li className="sm:hidden">
                 <a
                   href={DISCORD_URL}

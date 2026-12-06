@@ -52,6 +52,9 @@ export const SOCIALS: { id: SocialId; label: string; href: string }[] = [
   { id: "discord", label: "Discord", href: "https://discord.gg/FmMjw3Q564" },
 ];
 
+/** Kodrum Junior, the courses for children and teenagers. */
+export const JUNIOR_URL = "https://junior.kodrum.mk";
+
 export const DISCORD_URL = SOCIALS.find((s) => s.id === "discord")!.href;
 
 /** Links for the contact buttons. `topic` (a subject or package) goes into the WhatsApp / email text. */

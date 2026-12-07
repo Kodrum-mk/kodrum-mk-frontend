@@ -85,7 +85,8 @@ export const metadata: Metadata = {
       "max-image-preview": "large",
       "max-snippet": -1,
     },
-  },
+  },  // Meta (Facebook) domain verification for kodrum.mk, Business Settings > Brand safety > Domains
+  other: { "facebook-domain-verification": "s0wfbyk4xkycyvf77ys8flwefpan8s" },
 };
 
 export const viewport: Viewport = {

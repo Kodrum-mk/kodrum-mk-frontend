@@ -6,10 +6,11 @@ import Arrow from "@/components/ui/Arrow";
 import { ADDRESS, EMAIL, JUNIOR_URL, PHONE, SOCIALS } from "@/lib/site";
 
 /** Same layout as the Kodrum Junior footer (junior-kodrum-mk SiteFooter), with this site's links. */
-const OFFER: { label: string; href: string; chip?: string }[] = [
+// href null: not offered yet, shown with a «Наскоро» chip like in the navbar.
+const OFFER: { label: string; href: string | null; chip?: string }[] = [
   { label: "Часови за ФИНКИ", href: "/privatni-casovi-finki" },
-  { label: "Часови за ФЕИТ", href: "/privatni-casovi-feit" },
-  { label: "Часови за МФС", href: "/privatni-casovi-mfs" },
+  { label: "Часови за ФЕИТ", href: null },
+  { label: "Часови за МФС", href: null },
   { label: "Приватни часови за деца", href: JUNIOR_URL, chip: "8–18 год." },
   { label: "Припреми", href: "/pripremi" },
   { label: "Промо пакети", href: "/promo-paketi" },
@@ -100,7 +101,15 @@ export function Footer() {
             <Heading id="footer-offer">Понуда</Heading>
             <ul className="mt-4 space-y-3">
               {OFFER.map((l) => (
-                <li key={l.href}>
+                <li key={l.label}>
+                  {l.href === null ? (
+                    <span aria-disabled="true" className="inline-flex items-center gap-2 text-[15.5px] font-semibold text-muted">
+                      {l.label}
+                      <span className="rounded-full bg-yellow px-2 py-0.5 text-[10.5px] font-black uppercase leading-none tracking-wide text-ink">
+                        Наскоро
+                      </span>
+                    </span>
+                  ) : (
                   <Link href={l.href} className={linkCls}>
                     {l.label}
                     {l.chip && (
@@ -109,6 +118,7 @@ export function Footer() {
                       </span>
                     )}
                   </Link>
+                  )}
                 </li>
               ))}
             </ul>

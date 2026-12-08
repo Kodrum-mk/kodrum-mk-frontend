@@ -14,7 +14,7 @@ type NavItem = NavLink | NavGroup;
 
 const isGroup = (i: NavItem): i is NavGroup => "children" in i;
 
-// Desktop shows two dropdowns and one link; the mobile panel lists the same items, grouped. Home is the logo.
+// Desktop shows three dropdowns and one link; the mobile panel lists the same items, grouped. Home is the logo.
 const navItems: NavItem[] = [
   {
     label: "Приватни часови",
@@ -32,7 +32,13 @@ const navItems: NavItem[] = [
       { label: "Курсеви", href: null, disabled: true },
     ],
   },
-  { label: "За нас", href: "/za-nas" },
+  {
+    label: "За Кодрум",
+    children: [
+      { label: "За нас", href: "/za-nas" },
+      { label: "Стани тутор", href: "/stani-tutor" },
+    ],
+  },
   { label: "Контакт", href: "/kontakt" },
 ];
 

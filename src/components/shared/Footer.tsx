@@ -13,6 +13,7 @@ const navLinks = [
   { label: "Припреми", href: "/pripremi" },
   { label: "Промо пакети", href: "/promo-paketi" },
   { label: "За нас", href: "/za-nas" },
+  { label: "Стани тутор", href: "/stani-tutor" },
   { label: "Контакт", href: "/kontakt" },
 ];
 

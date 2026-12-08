@@ -2,19 +2,17 @@ import Link from "next/link";
 import Arrow from "@/components/ui/Arrow";
 import { cn } from "@/utils/cn";
 
-/** A subject card needs a name; the link, language and topics are optional (some faculties only list names). */
+/** A subject card needs a name; the link is optional (some faculties only list names). */
 export type CardSubject = {
   name: string;
   slug?: string;
-  language?: string;
-  topics?: string[];
 };
 
 const ACCENTS = ["bg-teal", "bg-yellow", "bg-ink", "bg-teal-dk"];
 
 /**
- * Same card as the faculty cards on the home page: coloured top bar, big name, teal-dot topics. The whole
- * card is the link (stretched from the heading), so its accessible name is just the subject name.
+ * Compact subject card: coloured top bar, subject name, and a "Повеќе" prompt when the subject has its own
+ * page. The whole card is the link (stretched from the heading), so its accessible name is just the subject name.
  */
 export function SubjectCard({
   subject,
@@ -49,27 +47,6 @@ export function SubjectCard({
           subject.name
         )}
       </h3>
-      {subject.language && (
-        <p className="mt-2 inline-block self-start rounded-full bg-teal-lt px-3 py-0.5 text-[13px] font-bold text-teal-dk">
-          {subject.language}
-        </p>
-      )}
-      {subject.topics && (
-        <ul className="mt-4 space-y-2.5">
-          {subject.topics.slice(0, 5).map((t) => (
-            <li
-              key={t}
-              className="flex items-start gap-3 text-[15px] leading-snug text-body"
-            >
-              <span
-                aria-hidden
-                className="mt-[.5em] h-2 w-2 shrink-0 rounded-full bg-teal"
-              />
-              {t}
-            </li>
-          ))}
-        </ul>
-      )}
       {subject.slug && (
         <span
           aria-hidden

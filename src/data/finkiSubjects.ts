@@ -43,7 +43,7 @@ export const FINKI_SUBJECTS: FinkiSubject[] = [
     slug: "objektno-orientirano-programiranje",
     name: "Објектно-ориентирано програмирање",
     short: "ООП",
-    language: "C++ и Java",
+    language: "C++",
     topics: [
       "концепти на објектно-ориентирано програмирање, класи и објекти",
       "енкапсулација",

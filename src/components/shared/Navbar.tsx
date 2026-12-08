@@ -22,7 +22,7 @@ const navItems: NavItem[] = [
       { label: "ФИНКИ", href: "/privatni-casovi-finki" },
       { label: "ФЕИТ", href: null, disabled: true },
       { label: "МФС", href: null, disabled: true },
-      { label: "Приватни часови за деца", href: `${JUNIOR_URL}/programiranje` },
+      { label: "Приватни часови за деца", href: JUNIOR_URL },
     ],
   },
   {

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
 import { Hero } from "@/components/home/Hero";
+import { HeroOffers } from "@/components/home/HeroOffers";
 import { CoursesPreview } from "@/components/home/CoursesPreview";
 import { PrepSection } from "@/components/home/PrepSection";
 import { InfoSection } from "@/components/home/InfoSection";
@@ -19,6 +20,7 @@ export default function HomePage() {
   return (
     <>
       <Hero />
+      <HeroOffers />
       <CoursesPreview />
       <PrepSection />
       <InfoSection />

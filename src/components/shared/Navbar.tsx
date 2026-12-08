@@ -14,7 +14,7 @@ type NavItem = NavLink | NavGroup;
 
 const isGroup = (i: NavItem): i is NavGroup => "children" in i;
 
-// Desktop shows three dropdowns and one link; the mobile panel lists the same items, grouped. Home is the logo.
+// Desktop shows three dropdowns and one link, centred between the logo and the buttons; the mobile panel lists the same items, grouped. Home is the logo.
 const navItems: NavItem[] = [
   {
     label: "Приватни часови",
@@ -22,6 +22,7 @@ const navItems: NavItem[] = [
       { label: "ФИНКИ", href: "/privatni-casovi-finki" },
       { label: "ФЕИТ", href: null, disabled: true },
       { label: "МФС", href: null, disabled: true },
+      { label: "Приватни часови за деца", href: `${JUNIOR_URL}/programiranje` },
     ],
   },
   {
@@ -106,11 +107,11 @@ export function Navbar() {
       <div ref={root} className="relative mx-auto max-w-[1200px]">
         <nav
           aria-label="Главна навигација"
-          className="pointer-events-auto flex h-14 items-center gap-1 rounded-full border border-line bg-white/95 p-1.5 pl-4 shadow-[0_12px_32px_-14px_rgba(30,66,74,.4)] backdrop-blur-xl sm:h-16 sm:gap-3 sm:p-2 sm:pl-5"
+          className="pointer-events-auto flex h-14 items-center gap-1 lg:grid lg:grid-cols-[1fr_auto_1fr] rounded-full border border-line bg-white/95 p-1.5 pl-4 shadow-[0_12px_32px_-14px_rgba(30,66,74,.4)] backdrop-blur-xl sm:h-16 sm:gap-3 sm:p-2 sm:pl-5"
         >
           <Link
             href="/"
-            className="mr-auto flex shrink-0 items-center lg:mr-4"
+            className="mr-auto flex shrink-0 items-center lg:mr-0 lg:justify-self-start"
             aria-label="Кодрум, почетна страница"
           >
             <Image
@@ -123,7 +124,7 @@ export function Navbar() {
             />
           </Link>
 
-          <div className="mr-auto hidden items-center gap-1 lg:flex">
+          <div className="hidden items-center gap-1 lg:flex">
             {navItems.map((item, idx) =>
               isGroup(item) ? (
                 <div key={item.label} className="relative">
@@ -159,7 +160,7 @@ export function Navbar() {
                   {menu === item.label && (
                     <ul
                       id={`${menuId}-${idx}`}
-                      className="absolute left-0 top-full z-10 mt-3 w-56 space-y-1 rounded-2xl border border-line bg-white p-2 shadow-[0_24px_60px_-20px_rgba(30,66,74,.45)]"
+                      className="absolute left-0 top-full z-10 mt-3 w-max min-w-56 space-y-1 rounded-2xl border border-line bg-white p-2 shadow-[0_24px_60px_-20px_rgba(30,66,74,.45)]"
                     >
                       {item.children.map((l) => (
                         <li key={l.label}>
@@ -207,6 +208,7 @@ export function Navbar() {
             )}
           </div>
 
+          <div className="flex items-center gap-1 sm:gap-3 lg:justify-self-end">
           <a
             href={JUNIOR_URL}
             aria-label="Kodrum Junior: курсеви за деца и тинејџери"
@@ -261,6 +263,7 @@ export function Navbar() {
               )}
             </svg>
           </button>
+          </div>
         </nav>
 
         {open && (

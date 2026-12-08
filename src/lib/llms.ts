@@ -42,7 +42,11 @@ const domain = (text: string) => text.replaceAll("https://kodrum.mk", SITE_URL);
 function prepLine(s: PrepSession) {
   const parts = [
     `${s.faculty}`,
-    s.datesLabel ? `термини: ${s.datesLabel}` : `почнува ${s.startDate}`,
+    s.datesLabel
+      ? `термини: ${s.datesLabel}`
+      : s.startDateIso
+        ? `почнува ${s.startDate}`
+        : "датумот ќе биде објавен",
     s.duration ? `траење: ${s.duration}` : null,
     s.examDate ? `испит: ${s.examDate}` : null,
     s.price != null

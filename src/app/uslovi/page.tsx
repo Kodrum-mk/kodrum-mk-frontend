@@ -5,7 +5,7 @@ import { breadcrumbLd } from "@/lib/structured";
 import { LegalPage } from "@/components/shared/LegalPage";
 
 export const metadata: Metadata = pageMeta({
-  title: "Услови за користење",
+  title: "Услови за користење на платформата",
   description:
     "Прочитај ги условите за користење на Кодрум платформата и услугите.",
   path: "/uslovi",

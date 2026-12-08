@@ -10,7 +10,7 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import { PRIPREMI_FAQ } from "@/data/faq";
 
 export const metadata: Metadata = pageMeta({
-  title: "Припреми",
+  title: "Припреми за испити ФИНКИ, ФЕИТ, МФС",
   description:
     "Активни припремни сесии за испити по факултет. Во живо, онлајн и хибридни формати.",
   path: "/pripremi",

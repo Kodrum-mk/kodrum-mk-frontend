@@ -13,7 +13,7 @@ export const SITE_URL = (process.env.SITE_URL || "https://kodrum.mk").replace(
 export const SITE_NAME = "Кодрум";
 export const SITE_NAME_LATIN = "Kodrum";
 export const SITE_TITLE =
-  "Кодрум – Приватни часови и испитна подготовка за студенти (ФИНКИ)";
+  "Кодрум – Приватни часови и испитна подготовка ФИНКИ";
 export const SITE_TAGLINE = "Испитна подготовка за студенти";
 export const SITE_DESCRIPTION =
   "Професионални приватни часови и испитна подготовка за студенти од ФИНКИ, ФЕИТ, МФС и Економски. Индивидуални и групни часови за СП, ООП, АПС, Калкулус и програмирање во Скопје и онлајн.";

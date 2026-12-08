@@ -12,7 +12,7 @@ import { KONTAKT_FAQ } from "@/data/faq";
 import { ADDRESS, EMAIL, PHONE, SOCIALS } from "@/lib/site";
 
 export const metadata: Metadata = pageMeta({
-  title: "Контакт",
+  title: "Контакт и запишување во Скопје",
   description:
     "Контактирај нè за прашања, пријавување или поддршка. Ние сме тука да помогнеме!",
   path: "/kontakt",

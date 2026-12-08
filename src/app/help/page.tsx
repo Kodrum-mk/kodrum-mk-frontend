@@ -10,7 +10,7 @@ import Reveal from "@/components/ui/Reveal";
 import SectionHeading from "@/components/ui/SectionHeading";
 
 export const metadata: Metadata = pageMeta({
-  title: "Help Center",
+  title: "Помош и поддршка за запишување",
   description:
     "Пронајди одговори на честите прашања или добиј помош директно од нашиот тим.",
   path: "/help",

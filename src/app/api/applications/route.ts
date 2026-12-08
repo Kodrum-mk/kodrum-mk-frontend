@@ -83,6 +83,12 @@ export async function POST(request: Request) {
       );
     }
 
+    // Local runs read the production Strapi; never create real applications from them. Vercel sets VERCEL=1.
+    if (!process.env.VERCEL) {
+      console.info("[applications] dry run, not sent to Strapi:", { subjectName, prepSessionTitle });
+      return NextResponse.json({ ok: true, dryRun: true });
+    }
+
     const response = await fetch(`${STRAPI_BASE_URL}/applications/submit`, {
       method: "POST",
       headers: {

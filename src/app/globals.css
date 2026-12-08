@@ -155,3 +155,9 @@ html[data-cookie-notice] .contact-fab {
     bottom: 6.5rem;
   }
 }
+/* Wide enough for the centred notice (max 48rem) and the button side by side: put the button on the notice's line. */
+@media (min-width: 1100px) {
+  html[data-cookie-notice] .contact-fab {
+    bottom: 2rem;
+  }
+}

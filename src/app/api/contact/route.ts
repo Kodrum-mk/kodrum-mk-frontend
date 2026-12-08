@@ -6,13 +6,14 @@ type ContactPayload = {
   firstName?: string;
   lastName?: string;
   email?: string;
+  phone?: string;
   subject?: string;
   message?: string;
   consent?: boolean;
   website?: string; // honeypot: real visitors never see or fill it
 };
 
-const MAX = { name: 80, email: 120, subject: 150, message: 2000 };
+const MAX = { name: 80, email: 120, phone: 40, subject: 150, message: 2000 };
 
 function isValidEmail(email: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -36,6 +37,7 @@ export async function POST(request: Request) {
     const firstName = getString(body.firstName);
     const lastName = getString(body.lastName);
     const email = getString(body.email);
+    const phone = getString(body.phone);
     const subject = getString(body.subject);
     const message = getString(body.message);
 
@@ -49,6 +51,7 @@ export async function POST(request: Request) {
       firstName.length > MAX.name ||
       lastName.length > MAX.name ||
       email.length > MAX.email ||
+      phone.length > MAX.phone ||
       subject.length > MAX.subject ||
       message.length > MAX.message
     ) {
@@ -66,6 +69,7 @@ export async function POST(request: Request) {
       "Нова порака од контакт форма (New Contact Form Message)",
       `Name: ${firstName} ${lastName}`,
       `Email: ${email}`,
+      ...(phone ? [`Phone: ${phone}`] : []),
       `Subject: ${subject || "-"}`,
       `Message: ${message}`,
     ].join("\n");

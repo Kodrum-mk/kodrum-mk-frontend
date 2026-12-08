@@ -1,14 +1,16 @@
 "use client";
 
-import type { FormEvent } from "react";
+import type { FormEvent, ReactNode } from "react";
 import { useState, useRef } from "react";
 import Link from "next/link";
 import { trackEvent } from "@/utils/analytics";
+import { cn } from "@/utils/cn";
 
 type FormState = {
   firstName: string;
   lastName: string;
   email: string;
+  phone: string;
   subject: string;
   message: string;
   consent: boolean;
@@ -19,14 +21,66 @@ const initialState: FormState = {
   firstName: "",
   lastName: "",
   email: "",
-  subject: "",
+  phone: "",
+  subject: "Приватен час",
   message: "",
   consent: false,
   website: "",
 };
 
+const TOPICS: {
+  label: string;
+  placeholder: string;
+  icon: ReactNode;
+}[] = [
+  {
+    label: "Приватен час",
+    placeholder:
+      "Напиши ни за кој предмет ти треба час, дали сакаш 1-на-1 или мала група и кога ти одговара.",
+    icon: (
+      <>
+        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+        <path d="m9 9.5 2 2 4-4" />
+      </>
+    ),
+  },
+  {
+    label: "Припрема за испит",
+    placeholder:
+      "Напиши ни за кој предмет и испитен рок се интересираш.",
+    icon: (
+      <>
+        <rect x="3.5" y="5" width="17" height="15" rx="3" />
+        <path d="M8 3v4M16 3v4M3.5 10h17" />
+      </>
+    ),
+  },
+  {
+    label: "Промо пакет",
+    placeholder:
+      "Напиши ни кои предмети сакаш да ги комбинираш во промо пакет.",
+    icon: (
+      <>
+        <path d="M12 2H2v10l9.29 9.29a1 1 0 0 0 1.42 0l8.58-8.58a1 1 0 0 0 0-1.42Z" />
+        <circle cx="7" cy="7" r="1.25" fill="currentColor" stroke="none" />
+      </>
+    ),
+  },
+  {
+    label: "Општо прашање",
+    placeholder:
+      "Напиши ни го твоето прашање и ќе ти одговориме во најкраток рок.",
+    icon: (
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+    ),
+  },
+];
+
+const DEFAULT_PLACEHOLDER =
+  "Напиши ни кој предмет те интересира, за кој рок се спремаш и кога ти одговара.";
+
 const inputCls =
-  "w-full rounded-2xl border-2 border-line bg-white px-4 py-3 text-[16px] text-ink outline-none transition placeholder:text-muted/70 focus:border-teal focus:ring-4 focus:ring-teal/20";
+  "w-full rounded-2xl border-2 border-line bg-paper-2/60 px-4 py-3 text-[16px] text-ink outline-none transition placeholder:text-muted/70 focus:border-teal focus:bg-white focus:ring-4 focus:ring-teal/20";
 const labelCls = "mb-1.5 block text-[15px] font-bold text-ink";
 
 function isValidEmail(email: string) {
@@ -73,7 +127,7 @@ export function ContactForm() {
       setForm(initialState);
       setStatus({
         type: "success",
-        message: "Пораката е испратена. Ќе ви одговориме наскоро!",
+        message: "Пораката е испратена. Ќе ти одговориме наскоро!",
       });
       trackEvent("contact_form_submit", { form_name: "contact" });
     } catch (error) {
@@ -92,18 +146,59 @@ export function ContactForm() {
     setForm((current) => ({ ...current, [key]: value }));
   }
 
+  function pickTopic(topic: string) {
+    trackFormStart();
+    setForm((current) => ({
+      ...current,
+      subject: current.subject === topic ? "" : topic,
+    }));
+  }
+
+  const activePlaceholder =
+    TOPICS.find((t) => t.label === form.subject)?.placeholder ??
+    DEFAULT_PLACEHOLDER;
+
   return (
-    <div className="rounded-3xl border-2 border-line bg-white p-6 shadow-[0_24px_60px_-34px_rgba(30,66,74,.5)] sm:p-8">
-      <h2 className="mb-6 text-[26px] font-extrabold tracking-[-.01em] text-ink">
-        Испрати порака
-      </h2>
+    <div className="relative overflow-hidden rounded-3xl border-2 border-line bg-white p-6 shadow-[0_24px_60px_-34px_rgba(30,66,74,.5)] sm:p-8">
+      <span
+        aria-hidden
+        className="absolute inset-x-0 top-0 h-1.5 bg-teal"
+      />
+
+      <div className="mb-6 flex items-center gap-3.5">
+        <span
+          aria-hidden
+          className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-teal-lt text-teal-dk"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            className="h-6 w-6"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          </svg>
+        </span>
+        <div>
+          <p className="text-[12px] font-black uppercase tracking-[.18em] text-teal">
+            Брз одговор
+          </p>
+          <h2 className="mt-0.5 text-[23px] font-extrabold leading-tight tracking-[-.015em] text-ink sm:text-[25px]">
+            Испрати порака
+          </h2>
+        </div>
+      </div>
+
       <form
         className="space-y-5"
         onSubmit={handleSubmit}
         onFocus={trackFormStart}
         onClick={trackFormStart}
       >
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="contact-first" className={labelCls}>
               Име *
@@ -137,38 +232,120 @@ export function ContactForm() {
             />
           </div>
         </div>
-        <div>
-          <label htmlFor="contact-email" className={labelCls}>
-            Е-пошта *
-          </label>
-          <input
-            id="contact-email"
-            name="email"
-            type="email"
-            required
-            autoComplete="email"
-            maxLength={120}
-            value={form.email}
-            onChange={(e) => updateField("email", e.target.value)}
-            placeholder="ime@email.com"
-            className={inputCls}
-          />
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="contact-email" className={labelCls}>
+              Е-пошта *
+            </label>
+            <input
+              id="contact-email"
+              name="email"
+              type="email"
+              required
+              autoComplete="email"
+              maxLength={120}
+              value={form.email}
+              onChange={(e) => updateField("email", e.target.value)}
+              placeholder="ime@email.com"
+              className={inputCls}
+            />
+          </div>
+          <div>
+            <label htmlFor="contact-phone" className={labelCls}>
+              Телефон / Viber{" "}
+              <span className="font-semibold text-muted">(опционално)</span>
+            </label>
+            <input
+              id="contact-phone"
+              name="phone"
+              type="tel"
+              autoComplete="tel"
+              maxLength={40}
+              value={form.phone}
+              onChange={(e) => updateField("phone", e.target.value)}
+              placeholder="07x xxx xxx"
+              className={inputCls}
+            />
+          </div>
         </div>
-        <div>
-          <label htmlFor="contact-subject" className={labelCls}>
-            Тема
-          </label>
-          <input
-            id="contact-subject"
-            name="subject"
-            type="text"
-            maxLength={150}
-            value={form.subject}
-            onChange={(e) => updateField("subject", e.target.value)}
-            placeholder="На пр. часови по Структурно програмирање"
-            className={inputCls}
-          />
-        </div>
+
+        <fieldset>
+          <legend className="mb-2 block text-[15px] font-bold text-ink">
+            За што ни пишуваш?
+          </legend>
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3">
+            {TOPICS.map(({ label, icon }) => {
+              const active = form.subject === label;
+              return (
+                <button
+                  key={label}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => pickTopic(label)}
+                  className={cn(
+                    "group flex items-center justify-between gap-2.5 rounded-2xl border-2 px-3.5 py-2.5 text-left transition outline-none focus-visible:ring-4 focus-visible:ring-teal/20",
+                    active
+                      ? "border-teal bg-teal-lt/55 shadow-[0_6px_16px_-12px_rgba(0,128,129,.5)]"
+                      : "border-line bg-paper-2/60 hover:border-teal/50 hover:bg-white",
+                  )}
+                >
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "grid h-8 w-8 shrink-0 place-items-center rounded-xl transition",
+                        active
+                          ? "bg-teal text-white"
+                          : "border border-line bg-white text-teal-dk group-hover:border-teal/40",
+                      )}
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        className="h-4 w-4"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        {icon}
+                      </svg>
+                    </span>
+                    <span className="truncate text-[14.5px] font-extrabold text-ink">
+                      {label}
+                    </span>
+                  </span>
+
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 transition",
+                      active
+                        ? "border-teal bg-teal text-white"
+                        : "border-line bg-white group-hover:border-teal/50",
+                    )}
+                  >
+                    {active && (
+                      <svg
+                        viewBox="0 0 24 24"
+                        className="h-3 w-3"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="3.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="m5 12 5 5L20 7" />
+                      </svg>
+                    )}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+
         <div>
           <label htmlFor="contact-message" className={labelCls}>
             Порака *
@@ -177,17 +354,20 @@ export function ContactForm() {
             id="contact-message"
             name="message"
             required
-            rows={5}
+            rows={4}
             maxLength={2000}
             value={form.message}
             onChange={(e) => updateField("message", e.target.value)}
-            placeholder="Напиши ни кој предмет те интересира и кога ти одговара."
+            placeholder={activePlaceholder}
             className={`${inputCls} resize-none`}
           />
         </div>
 
         {/* honeypot: hidden from people and assistive tech, bots fill it */}
-        <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+        <div
+          aria-hidden
+          className="absolute -left-[9999px] h-0 w-0 overflow-hidden"
+        >
           <label htmlFor="contact-website">Website</label>
           <input
             id="contact-website"
@@ -209,8 +389,12 @@ export function ContactForm() {
             className="mt-0.5 h-5 w-5 shrink-0 accent-teal"
           />
           <span>
-            Се согласувам Кодрум да ги користи овие податоци за да ми одговори на пораката.{" "}
-            <Link href="/privatnost" className="font-bold text-teal-dk underline underline-offset-2">
+            Се согласувам Кодрум да ги користи овие податоци за да ми одговори
+            на пораката.{" "}
+            <Link
+              href="/privatnost"
+              className="font-bold text-teal-dk underline underline-offset-2"
+            >
               Политика за приватност
             </Link>
           </span>

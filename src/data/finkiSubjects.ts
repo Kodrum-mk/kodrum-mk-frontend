@@ -148,3 +148,22 @@ export const FINKI_FORMATS = [
     text: "Комбинација од часови во живо и дигитални материјали.",
   },
 ];
+
+/**
+ * The three steps shown on the FINKI pages. Drafted from the FAQ "Како да се пријавам?" and the formats above,
+ * not from new claims: the owner should confirm the wording.
+ */
+export const FINKI_STEPS = [
+  {
+    title: "Избери предмет",
+    text: "Кажи ни за кој предмет од ФИНКИ ти треба помош и кога е испитот или колоквиумот.",
+  },
+  {
+    title: "Договори термин",
+    text: "Пополни ја формата или пиши ни на Viber/WhatsApp. Заедно го договараме времето и дали сакаш индивидуален час или мала група.",
+  },
+  {
+    title: "Учи во живо или онлајн",
+    text: "Часот се одржува во живо во Скопје или онлајн преку видео повик, со решавање задачи од минати колоквиуми и испити.",
+  },
+];

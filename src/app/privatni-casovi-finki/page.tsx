@@ -4,12 +4,20 @@ import { pageMeta } from "@/lib/seo";
 import JsonLd from "@/components/seo/JsonLd";
 import { breadcrumbLd, prepCoursesLd } from "@/lib/structured";
 import { loadPrepSessions } from "@/data/prepSessionsApi";
-import { FINKI_FORMATS, FINKI_SUBJECTS } from "@/data/finkiSubjects";
+import { FINKI_SUBJECTS } from "@/data/finkiSubjects";
 import { FINKI_FAQ } from "@/data/faq";
 import Faq from "@/components/ui/Faq";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Button from "@/components/ui/Button";
 import Arrow from "@/components/ui/Arrow";
+import Card from "@/components/ui/Card";
+import CheckTile from "@/components/ui/CheckTile";
+import Reveal from "@/components/ui/Reveal";
+import { PrepBoard } from "@/components/home/PrepBoard";
+import { SubjectCard } from "@/components/finki/SubjectCard";
+import { FormatCards } from "@/components/finki/FormatCards";
+import { Steps } from "@/components/finki/Steps";
+import { CtaBand } from "@/components/finki/CtaBand";
 
 export const metadata: Metadata = pageMeta({
   title: "Приватни часови за ФИНКИ",
@@ -21,6 +29,14 @@ export const metadata: Metadata = pageMeta({
 // Same 60 s cache as /pripremi; the live list below comes from Strapi.
 export const revalidate = 60;
 
+const BASE = "/privatni-casovi-finki";
+
+const heroPoints = [
+  "Индивидуални 1-на-1 или мали групи",
+  "Во живо во Скопје, онлајн или хибридно",
+  "Решавање колоквиумски и испитни задачи од минати сесии",
+];
+
 export default async function PrivatniCasoviFinkiPage() {
   const { sessions } = await loadPrepSessions(AbortSignal.timeout(3000));
   const finki = sessions.filter((s) => /финки|finki/i.test(s.faculty));
@@ -28,119 +44,154 @@ export default async function PrivatniCasoviFinkiPage() {
 
   return (
     <>
-      <JsonLd
-        data={breadcrumbLd("Приватни часови за ФИНКИ", "/privatni-casovi-finki")}
-      />
+      <JsonLd data={breadcrumbLd("Приватни часови за ФИНКИ", BASE)} />
       {coursesLd && <JsonLd data={coursesLd} />}
 
-      <div className="u-wrap pt-6 sm:pt-10">
-        <SectionHeading
-          as="h1"
-          kicker="ФИНКИ"
-          title="Приватни часови за ФИНКИ"
-          intro="Нудиме индивидуални (1-на-1) и групни приватни часови за студентите на ФИНКИ за најтешките предмети. Часовите се одвиваат во живо во Скопје или онлајн со искусни ментори."
-          className="max-w-3xl"
-        />
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Button href="/kontakt" variant="yellow" size="lg">
-            Договори час
-            <Arrow className="h-5 w-5" />
-          </Button>
-          <Button href="/pripremi" variant="outline" size="lg">
-            Види припреми
-          </Button>
-        </div>
-      </div>
+      <section className="u-wrap relative pb-14 pt-6 sm:pb-20 sm:pt-12">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[55%_45%] lg:gap-14">
+          <Reveal className="text-center">
+            <p className="text-[13px] font-black uppercase tracking-[.2em] text-teal">
+              ФИНКИ
+            </p>
+            <h1 className="mt-3 text-balance text-[clamp(2.3rem,6vw,4.2rem)] font-extrabold leading-[1.06] tracking-[-.03em] text-ink">
+              Приватни часови за ФИНКИ
+            </h1>
+            <p className="mx-auto mt-5 max-w-xl text-[18px] leading-relaxed text-body sm:text-[19px]">
+              Нудиме индивидуални (1-на-1) и групни приватни часови за
+              студентите на ФИНКИ за најтешките предмети. Часовите се одвиваат
+              во живо во Скопје или онлајн со искусни ментори.
+            </p>
+            <div className="mt-8">
+              <p className="mb-3 text-[15px] font-bold text-muted">Предмети:</p>
+              <ul className="flex flex-wrap justify-center gap-2.5">
+                {FINKI_SUBJECTS.map((s) => (
+                  <li key={s.slug}>
+                    <Link
+                      href={`${BASE}/${s.slug}`}
+                      className="block rounded-full border-2 border-line bg-white px-4 py-2 text-[15px] font-extrabold text-ink shadow-[0_6px_16px_-12px_rgba(30,66,74,.5)] transition hover:border-teal hover:text-teal-dk"
+                    >
+                      {s.short}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
+              <Button href="/kontakt" variant="yellow" size="lg">
+                Договори час
+                <Arrow className="h-5 w-5" />
+              </Button>
+              <Button href="/pripremi" variant="outline" size="lg">
+                Види припреми
+              </Button>
+            </div>
+          </Reveal>
 
-      <section className="u-wrap pt-12 sm:pt-16" aria-labelledby="finki-subjects">
-        <SectionHeading
-          title="Предмети на ФИНКИ"
-          intro="Избери предмет за да ги видиш темите и на што се фокусираме."
-          className="max-w-3xl"
-        />
-        <ul id="finki-subjects" className="grid gap-4 sm:grid-cols-2">
-          {FINKI_SUBJECTS.map((s) => (
+          <Reveal delay={120}>
+            <Card className="p-6 sm:p-8">
+              <h2 className="mb-5 text-[24px] font-extrabold leading-tight tracking-[-.01em] text-ink">
+                Како работиме
+              </h2>
+              <ul className="space-y-3">
+                {heroPoints.map((pt) => (
+                  <li
+                    key={pt}
+                    className="flex items-start gap-3 text-[17px] leading-relaxed text-body"
+                  >
+                    <CheckTile />
+                    <span>{pt}</span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="u-wrap pb-16 sm:pb-20" aria-labelledby="finki-subjects">
+        <Reveal>
+          <SectionHeading
+            kicker="Предмети"
+            title="Избери предмет"
+            intro="Кликни на предмет за да ги видиш сите теми и на што се фокусираме."
+          />
+        </Reveal>
+        <ul
+          id="finki-subjects"
+          className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4"
+        >
+          {FINKI_SUBJECTS.map((s, i) => (
             <li key={s.slug}>
-              <Link
-                href={`/privatni-casovi-finki/${s.slug}`}
-                className="block h-full rounded-2xl border-2 border-line bg-white p-5 transition hover:border-teal"
-              >
-                <h3 className="text-[19px] font-extrabold text-ink">{s.name}</h3>
-                {s.language && (
-                  <p className="mt-1 text-[14px] font-bold text-teal-dk">
-                    {s.language}
-                  </p>
-                )}
-                <p className="mt-2 text-[15px] leading-relaxed text-body">
-                  {s.topics.slice(0, 3).join(", ")} и други.
-                </p>
-              </Link>
+              <Reveal delay={(i % 4) * 80} className="h-full">
+                <SubjectCard subject={s} index={i} base={BASE} />
+              </Reveal>
             </li>
           ))}
+          <li>
+            <Reveal delay={240} className="h-full">
+              <Card
+                tone="teal"
+                className="flex h-full flex-col justify-center p-6 text-center"
+              >
+                <h3 className="text-[22px] font-extrabold leading-tight tracking-[-.02em] text-ink">
+                  Не го гледаш предметот?
+                </h3>
+                <p className="mt-2 text-[16px] leading-relaxed text-body">
+                  Пиши ни и ќе се договориме.
+                </p>
+                <div className="mt-5">
+                  <Button href="/kontakt" variant="teal" size="md">
+                    Пиши ни
+                  </Button>
+                </div>
+              </Card>
+            </Reveal>
+          </li>
         </ul>
       </section>
 
-      <section className="u-wrap pt-12 sm:pt-16">
-        <SectionHeading
-          title="Формати на часовите"
-          className="max-w-3xl"
-        />
-        <ul className="grid gap-4 sm:grid-cols-3">
-          {FINKI_FORMATS.map((f) => (
-            <li
-              key={f.name}
-              className="rounded-2xl border border-line bg-paper-2 p-5"
-            >
-              <h3 className="text-[18px] font-extrabold text-ink">{f.name}</h3>
-              <p className="mt-1.5 text-[15px] leading-relaxed text-body">
-                {f.text}
-              </p>
-            </li>
-          ))}
-        </ul>
+      <section className="u-wrap pb-16 sm:pb-20">
+        <Reveal>
+          <SectionHeading
+            kicker="Формати"
+            title="Формати на часовите"
+            intro="Избери како најдобро ти одговара."
+          />
+        </Reveal>
+        <FormatCards />
       </section>
 
       {finki.length > 0 && (
-        <section className="u-wrap pt-12 sm:pt-16">
-          <SectionHeading
-            title="Следни припреми за ФИНКИ"
-            intro="Ако повеќе ти одговара кус интензивен термин пред испит, ова се тековните припреми."
-            className="max-w-3xl"
-          />
-          <ul className="space-y-3">
-            {finki.map((prep) => (
-              <li
-                key={prep.id}
-                className="flex items-center justify-between gap-4 rounded-2xl border border-line bg-paper-2 p-4"
-              >
-                <div className="min-w-0">
-                  <h3 className="mb-1.5 text-[17px] font-extrabold leading-snug text-ink">
-                    {prep.title}
-                  </h3>
-                  <span className="inline-block rounded-full bg-teal-lt px-3 py-0.5 text-[13px] font-bold text-teal-dk">
-                    {prep.faculty}
-                  </span>
-                </div>
-                <div className="shrink-0 text-right text-[18px] font-extrabold text-ink">
-                  {prep.startDate}
-                </div>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-6">
-            <Button href="/pripremi" variant="teal" size="md">
-              Сите припреми
-              <Arrow className="h-5 w-5" />
-            </Button>
-          </div>
+        <section className="u-wrap pb-16 sm:pb-20">
+          <Reveal>
+            <SectionHeading
+              kicker="Кус и интензивен термин"
+              title="Следни припреми за ФИНКИ"
+              intro="Ако повеќе ти одговара подготовка пред испит, ова се тековните припреми."
+            />
+          </Reveal>
+          <Reveal delay={120} className="mx-auto max-w-2xl">
+            <PrepBoard sessions={finki.slice(0, 6)} title="Припреми за ФИНКИ" />
+            <div className="mt-6 text-center">
+              <Button href="/pripremi" variant="teal" size="md">
+                Сите припреми
+                <Arrow className="h-5 w-5" />
+              </Button>
+            </div>
+          </Reveal>
         </section>
       )}
+
+      <Steps />
 
       <Faq
         items={FINKI_FAQ}
         id="finki-faq"
-        className="u-wrap pb-20 pt-12 sm:pt-16"
+        className="u-wrap pb-16 sm:pb-20"
+        contactCard={false}
       />
+
+      <CtaBand topic="Приватни часови за ФИНКИ" />
     </>
   );
 }

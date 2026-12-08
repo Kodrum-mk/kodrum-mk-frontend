@@ -178,7 +178,9 @@ function buildEventColorMap(sessions: PrepSession[]) {
   const ordered = [...sessions].sort((a, b) => {
     const left = a.startDateIso ?? "9999-12-31";
     const right = b.startDateIso ?? "9999-12-31";
-    return left === right ? a.id.localeCompare(b.id) : left.localeCompare(right);
+    return left === right
+      ? a.id.localeCompare(b.id)
+      : left.localeCompare(right);
   });
 
   const placed: { ranges: SessionRange[]; colorIndex: number }[] = [];
@@ -349,7 +351,11 @@ function formatPaymentDeadline(session: PrepSession) {
   const start = parseIsoDate(session.startDateIso);
   if (!start) return null;
 
-  const deadline = new Date(start.getFullYear(), start.getMonth(), start.getDate() - 1);
+  const deadline = new Date(
+    start.getFullYear(),
+    start.getMonth(),
+    start.getDate() - 1,
+  );
   return new Intl.DateTimeFormat("mk-MK", {
     day: "numeric",
     month: "long",
@@ -399,7 +405,9 @@ function formatMonthLabel(year: number, month: number) {
   const label = new Intl.DateTimeFormat("mk-MK", {
     month: "long",
     year: "numeric",
-  }).format(new Date(year, month, 1)).replace(" г.", "");
+  })
+    .format(new Date(year, month, 1))
+    .replace(" г.", "");
   return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
@@ -475,7 +483,12 @@ function getSessionMonthKeys(session: PrepSession) {
       const month = cursor.getMonth();
       const key = toMonthKey(year, month);
       if (!keys.has(key)) {
-        keys.set(key, { key, year, month, label: formatMonthLabel(year, month) });
+        keys.set(key, {
+          key,
+          year,
+          month,
+          label: formatMonthLabel(year, month),
+        });
       }
       cursor.setMonth(cursor.getMonth() + 1);
     }
@@ -487,7 +500,7 @@ function getSessionMonthKeys(session: PrepSession) {
 export function PripremiClient() {
   const [sessions, setSessions] = useState<PrepSession[]>([]);
   const [query, setQuery] = useState("");
-  const [activeFilter, setActiveFilter] = useState("Сите Припреми");
+  const [activeFilter, setActiveFilter] = useState("Сите Предмети");
   const [selectedEvent, setSelectedEvent] = useState<PrepSession | null>(null);
 
   const [isLoading, setIsLoading] = useState(true);
@@ -501,7 +514,9 @@ export function PripremiClient() {
     type: "success" | "error";
     message: string;
   } | null>(null);
-  const [globalNotification, setGlobalNotification] = useState<string | null>(null);
+  const [globalNotification, setGlobalNotification] = useState<string | null>(
+    null,
+  );
 
   useEffect(() => {
     if (globalNotification) {
@@ -541,12 +556,12 @@ export function PripremiClient() {
 
   const filters = useMemo(() => {
     const facultySet = new Set(sessions.map((session) => session.faculty));
-    return ["Сите Припреми", ...Array.from(facultySet)];
+    return ["Сите Предмети", ...Array.from(facultySet)];
   }, [sessions]);
 
   useEffect(() => {
     if (!filters.includes(activeFilter)) {
-      setActiveFilter("Сите Припреми");
+      setActiveFilter("Сите Предмети");
     }
   }, [activeFilter, filters]);
 
@@ -558,7 +573,7 @@ export function PripremiClient() {
           s.title.toLowerCase().includes(query.toLowerCase()) ||
           s.faculty.toLowerCase().includes(query.toLowerCase());
         const matchesFilter =
-          activeFilter === "Сите Припреми" || s.faculty === activeFilter;
+          activeFilter === "Сите Предмети" || s.faculty === activeFilter;
         return matchesQuery && matchesFilter;
       })
       .sort((a, b) => {
@@ -681,7 +696,7 @@ export function PripremiClient() {
               ? "онлајн"
               : "физичко присуство"
           }, ${formatAttendanceSchedule(signupSession)}`,
-          coursePrice: String(signupSession.price ?? 'Цената не е достапна'),
+          coursePrice: String(signupSession.price ?? "Цената не е достапна"),
           referralSource: referralSourceLabel,
           referredBy,
           poraka: [
@@ -700,7 +715,9 @@ export function PripremiClient() {
       }
 
       setSignupForm(emptySignupForm);
-      setGlobalNotification("Успешно се пријавивте ве молам проверете го вашиот email за наредни инструкции");
+      setGlobalNotification(
+        "Успешно се пријавивте ве молам проверете го вашиот email за наредни инструкции",
+      );
       closeSignup();
     } catch (error) {
       setSignupStatus({
@@ -853,18 +870,25 @@ export function PripremiClient() {
                               className="mt-1 h-[18px] w-[18px] shrink-0 text-teal"
                               aria-hidden="true"
                             />
-                            {label === "Термини" && typeof value === "string" ? (
+                            {label === "Термини" &&
+                            typeof value === "string" ? (
                               <div>
-                                <span className="block font-bold text-ink">Термини:</span>
+                                <span className="block font-bold text-ink">
+                                  Термини:
+                                </span>
                                 <ul className="mt-1 list-disc space-y-0.5 pl-4">
                                   {value.split(",").map((v) => (
                                     <li key={v.trim()}>{v.trim()}</li>
                                   ))}
                                 </ul>
                               </div>
-                            ) : label === "Инструктор" && typeof value === "string" && value.includes(",") ? (
+                            ) : label === "Инструктор" &&
+                              typeof value === "string" &&
+                              value.includes(",") ? (
                               <div>
-                                <span className="block font-bold text-ink">Инструктори:</span>
+                                <span className="block font-bold text-ink">
+                                  Инструктори:
+                                </span>
                                 <ul className="mt-1 list-disc space-y-0.5 pl-4">
                                   {value.split(",").map((v) => (
                                     <li key={v.trim()}>{v.trim()}</li>
@@ -873,7 +897,9 @@ export function PripremiClient() {
                               </div>
                             ) : (
                               <div className="flex flex-wrap items-baseline gap-x-2">
-                                <span className="shrink-0 font-bold text-ink">{label}:</span>
+                                <span className="shrink-0 font-bold text-ink">
+                                  {label}:
+                                </span>
                                 <span className="min-w-0">{value}</span>
                               </div>
                             )}
@@ -931,10 +957,16 @@ export function PripremiClient() {
                         monthData.year,
                       ).length > 0,
                   );
-                  const calendarWeeks = buildCalendarWeeks(monthData.month, monthData.year);
-                  
+                  const calendarWeeks = buildCalendarWeeks(
+                    monthData.month,
+                    monthData.year,
+                  );
+
                   return (
-                    <div key={monthData.key} className="rounded-3xl border-2 border-line bg-white p-6 shadow-[0_24px_50px_-40px_rgba(30,66,74,.6)]">
+                    <div
+                      key={monthData.key}
+                      className="rounded-3xl border-2 border-line bg-white p-6 shadow-[0_24px_50px_-40px_rgba(30,66,74,.6)]"
+                    >
                       <div className="mb-6">
                         <h3 className="text-[24px] font-extrabold leading-snug text-ink">
                           {monthData.label}
@@ -944,16 +976,22 @@ export function PripremiClient() {
                       <div className="space-y-1">
                         {/* Day headers */}
                         <div className="grid grid-cols-7 gap-1 mb-2">
-                          {["Пон", "Вто", "Сре", "Чет", "Пет", "Саб", "Нед"].map(
-                            (d) => (
-                              <div
-                                key={d}
-                                className="py-2 text-center text-[13px] font-extrabold text-muted"
-                              >
-                                {d}
-                              </div>
-                            ),
-                          )}
+                          {[
+                            "Пон",
+                            "Вто",
+                            "Сре",
+                            "Чет",
+                            "Пет",
+                            "Саб",
+                            "Нед",
+                          ].map((d) => (
+                            <div
+                              key={d}
+                              className="py-2 text-center text-[13px] font-extrabold text-muted"
+                            >
+                              {d}
+                            </div>
+                          ))}
                         </div>
 
                         {/* Weeks */}
@@ -1010,7 +1048,9 @@ export function PripremiClient() {
                                     return (
                                       <button
                                         key={ev.key}
-                                        onClick={() => setSelectedEvent(ev.session)}
+                                        onClick={() =>
+                                          setSelectedEvent(ev.session)
+                                        }
                                         aria-pressed={isSelected}
                                         className="pointer-events-auto cursor-pointer hover:opacity-85 transition-opacity text-left truncate rounded"
                                         style={{
@@ -1022,7 +1062,9 @@ export function PripremiClient() {
                                           background: isSelected
                                             ? color.text
                                             : color.bg,
-                                          color: isSelected ? "#FFFFFF" : color.text,
+                                          color: isSelected
+                                            ? "#FFFFFF"
+                                            : color.text,
                                           fontSize: 11,
                                           fontWeight: isSelected ? 700 : 500,
                                           padding: "1px 6px",
@@ -1108,7 +1150,11 @@ export function PripremiClient() {
                             />
                             <div>
                               <p className="mb-0.5 text-[13px] font-bold text-muted">
-                                {label === "Инструктор" && typeof value === "string" && value.includes(",") ? "Инструктори" : label}
+                                {label === "Инструктор" &&
+                                typeof value === "string" &&
+                                value.includes(",")
+                                  ? "Инструктори"
+                                  : label}
                               </p>
                               {typeof value === "string" &&
                               (label === "Термини" ||
@@ -1262,9 +1308,7 @@ export function PripremiClient() {
                 </p>
               </div>
               <div>
-                <label
-                  className="mb-1.5 block text-[15px] font-bold text-ink"
-                >
+                <label className="mb-1.5 block text-[15px] font-bold text-ink">
                   Начин на присуство *
                 </label>
                 <div className="grid grid-cols-2 overflow-hidden rounded-2xl border-2 border-line bg-white p-1">
@@ -1278,8 +1322,9 @@ export function PripremiClient() {
                       onClick={() =>
                         setSignupForm((current) => ({
                           ...current,
-                          attendancePreference:
-                            option.value as "online" | "physical",
+                          attendancePreference: option.value as
+                            | "online"
+                            | "physical",
                         }))
                       }
                       className={cn(
@@ -1355,7 +1400,10 @@ export function PripremiClient() {
                     placeholder="Напиши како слушна за нас"
                     value={signupForm.referralSourceOther}
                     onChange={(event) =>
-                      updateSignupField("referralSourceOther", event.target.value)
+                      updateSignupField(
+                        "referralSourceOther",
+                        event.target.value,
+                      )
                     }
                     className="mt-2 w-full rounded-2xl border-2 border-line bg-white px-4 py-3 text-[16px] text-ink outline-none transition focus:border-teal focus:ring-4 focus:ring-teal/20"
                   />
@@ -1442,8 +1490,18 @@ export function PripremiClient() {
         <div className="step-in fixed right-3 top-3 z-[100] max-w-md rounded-2xl border border-l-4 border-line border-l-teal bg-white p-4 shadow-[0_24px_60px_-20px_rgba(30,66,74,.55)] sm:right-4 sm:top-4">
           <div className="flex items-center gap-3">
             <div className="shrink-0 rounded-full bg-teal-lt p-2">
-              <svg className="h-5 w-5 text-teal-dk" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+              <svg
+                className="h-5 w-5 text-teal-dk"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M5 13l4 4L19 7"
+                />
               </svg>
             </div>
             <p className="text-[16px] font-bold text-ink">
@@ -1453,8 +1511,18 @@ export function PripremiClient() {
               onClick={() => setGlobalNotification(null)}
               className="ml-auto text-muted hover:text-ink"
             >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              <svg
+                className="w-4 h-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M6 18L18 6M6 6l12 12"
+                />
               </svg>
             </button>
           </div>

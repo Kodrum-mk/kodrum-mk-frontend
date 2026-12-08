@@ -30,7 +30,7 @@ export default async function PripremiPage() {
       <div className="u-wrap pt-6 sm:pt-10">
         <SectionHeading
           as="h1"
-          title="Активни припреми"
+          title="Активни предмети"
           intro="Прелистај ги тековно достапните припремни сесии за различни факултети и предмети, и провери ги идните термини во календарот подолу."
           className="max-w-3xl"
         />

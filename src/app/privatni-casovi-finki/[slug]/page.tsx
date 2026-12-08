@@ -141,7 +141,10 @@ export default async function FinkiSubjectPage({
       <section className="u-wrap relative pb-14 pt-6 sm:pb-20 sm:pt-12">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[55%_45%] lg:gap-14">
           <Reveal className="text-center">
-            <nav aria-label="Навигација" className="mb-4 text-[14px] text-muted">
+            <nav
+              aria-label="Навигација"
+              className="mb-4 text-[14px] text-muted"
+            >
               <Link href={BASE} className="underline-offset-2 hover:underline">
                 Приватни часови за ФИНКИ
               </Link>{" "}
@@ -196,7 +199,9 @@ export default async function FinkiSubjectPage({
                 </span>
                 <div>
                   <p className="text-[12px] font-black uppercase tracking-[.18em] text-teal">
-                    {s.language ? `${s.short} · ${s.language}` : `ФИНКИ · ${s.short}`}
+                    {s.language
+                      ? `${s.short} · ${s.language}`
+                      : `ФИНКИ · ${s.short}`}
                   </p>
                   <h2 className="mt-0.5 text-[23px] font-extrabold leading-tight tracking-[-.015em] text-ink sm:text-[25px]">
                     Што покриваме
@@ -250,10 +255,7 @@ export default async function FinkiSubjectPage({
 
       <section className="u-wrap pb-16 sm:pb-20">
         <Reveal>
-          <SectionHeading
-            kicker="Формати"
-            title="Како се одвиваат часовите"
-          />
+          <SectionHeading kicker="Формати" title="Како се одвиваат часовите" />
         </Reveal>
         <FormatCards />
       </section>
@@ -270,7 +272,7 @@ export default async function FinkiSubjectPage({
             <PrepBoard sessions={upcoming} title={`Припреми: ${s.short}`} />
             <div className="mt-6 text-center">
               <Button href="/pripremi" variant="teal" size="md">
-                Сите припреми
+                Сите Предмети
                 <Arrow className="h-5 w-5" />
               </Button>
             </div>
@@ -282,10 +284,7 @@ export default async function FinkiSubjectPage({
 
       <section className="u-wrap pb-16 sm:pb-20">
         <Reveal>
-          <SectionHeading
-            kicker="ФИНКИ"
-            title="Други предмети"
-          />
+          <SectionHeading kicker="ФИНКИ" title="Други предмети" />
         </Reveal>
         <ul className="flex flex-wrap justify-center gap-2.5">
           {FINKI_SUBJECTS.filter((o) => o.slug !== s.slug).map((o) => (

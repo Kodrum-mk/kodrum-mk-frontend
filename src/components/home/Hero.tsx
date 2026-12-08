@@ -45,7 +45,7 @@ function NextPrepCard({ prep }: { prep: PrepSession | undefined }) {
       <div className="mb-5 flex items-center gap-3">
         <CalendarTile />
         <h2 className="text-[22px] font-extrabold text-ink">
-          {prep ? "Следна припрема" : "Припреми за испитните рокови"}
+          {prep ? "Следен предмет" : "Припреми за испитните рокови"}
         </h2>
       </div>
 
@@ -74,7 +74,7 @@ function NextPrepCard({ prep }: { prep: PrepSession | undefined }) {
 
       <Button
         href="/pripremi"
-        variant="yellow"
+        variant="outline"
         size="lg"
         data-analytics-subject="Види календар"
         className="mt-6 w-full sm:w-auto"
@@ -108,18 +108,18 @@ export async function Hero() {
               href="/kontakt"
               variant="yellow"
               size="lg"
-              data-analytics-subject="Договори час"
+              data-analytics-subject="Пријави се за предмет"
             >
-              Договори час
+              Пријави се за предмет
               <Arrow className="h-5 w-5" />
             </Button>
             <Button
               href="/pripremi"
               variant="outline"
               size="lg"
-              data-analytics-subject="Види припреми"
+              data-analytics-subject="Види предмети"
             >
-              Види припреми
+              Види предмети
             </Button>
           </div>
           <div className="mt-8">

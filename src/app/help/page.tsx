@@ -49,7 +49,7 @@ const topics: Topic[] = [
       answer("Каков е распоредот на припремата?"),
       answer("Каде се одржуваат физичките припреми?"),
     ],
-    links: [{ label: "Активни припреми и календар", href: "/pripremi" }],
+    links: [{ label: "Активни предмети и календар", href: "/pripremi" }],
   },
   {
     Icon: MonitorPlay,

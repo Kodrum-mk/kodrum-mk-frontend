@@ -126,7 +126,7 @@ export async function FacultyPageView({ page }: { page: FacultyPage }) {
             />
             <div className="mt-6 text-center">
               <Button href="/pripremi" variant="teal" size="md">
-                Сите припреми
+                Сите Предмети
                 <Arrow className="h-5 w-5" />
               </Button>
             </div>

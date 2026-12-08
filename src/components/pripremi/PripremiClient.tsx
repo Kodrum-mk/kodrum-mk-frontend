@@ -766,7 +766,7 @@ export function PripremiClient() {
             </div>
           )}
           {isLoading ? (
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
               {Array.from({ length: 6 }).map((_, index) => (
                 <SessionCardSkeleton key={index} />
               ))}
@@ -778,7 +778,7 @@ export function PripremiClient() {
               Нема пронајдени припреми.
             </p>
           ) : (
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
               {filtered.map((session) => {
                 const notice = getRegistrationNotice(session);
 

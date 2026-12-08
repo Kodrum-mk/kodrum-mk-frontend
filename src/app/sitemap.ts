@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
+import { FINKI_SUBJECTS } from "@/data/finkiSubjects";
 
 const STRAPI = `${process.env.STRAPI_URL ?? process.env.NEXT_PUBLIC_STRAPI_URL ?? "http://localhost:1337"}/api`;
 
@@ -33,7 +34,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified?: Date;
   }[] = [
     { path: "", priority: 1.0, changeFrequency: "daily" },
-    // { path: "/privatni-casovi-finki", priority: 1.0, changeFrequency: "daily" },
+    { path: "/privatni-casovi-finki", priority: 0.9, changeFrequency: "weekly" },
+    ...FINKI_SUBJECTS.map((s) => ({
+      path: `/privatni-casovi-finki/${s.slug}`,
+      priority: 0.7,
+      changeFrequency: "monthly" as const,
+    })),
     {
       path: "/pripremi",
       priority: 0.9,

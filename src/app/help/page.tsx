@@ -12,7 +12,7 @@ import SectionHeading from "@/components/ui/SectionHeading";
 export const metadata: Metadata = pageMeta({
   title: "Помош и поддршка за запишување",
   description:
-    "Пронајди одговори на честите прашања или добиј помош директно од нашиот тим.",
+    "Пронајди одговори за запишување, плаќање и технички проблеми или добиј помош директно од тимот на Кодрум.",
   path: "/help",
 });
 

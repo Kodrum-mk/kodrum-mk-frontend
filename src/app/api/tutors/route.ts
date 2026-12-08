@@ -9,11 +9,12 @@ type TutorPayload = {
   phone?: string;
   subjects?: string;
   faculty?: string;
+  note?: string;
   consent?: boolean;
   website?: string; // honeypot: real visitors never see or fill it
 };
 
-const MAX = { name: 80, email: 120, phone: 40, subjects: 400, faculty: 200 };
+const MAX = { name: 80, email: 120, phone: 40, subjects: 400, faculty: 200, note: 600 };
 
 function isValidEmail(email: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -40,6 +41,7 @@ export async function POST(request: Request) {
     const phone = getString(body.phone);
     const subjects = getString(body.subjects);
     const faculty = getString(body.faculty);
+    const note = getString(body.note);
 
     if (!firstName || !lastName || !email || !phone || !subjects || !faculty || body.consent !== true) {
       return NextResponse.json({ error: "Недостасуваат задолжителни полиња." }, { status: 400 });
@@ -53,7 +55,8 @@ export async function POST(request: Request) {
       email.length > MAX.email ||
       phone.length > MAX.phone ||
       subjects.length > MAX.subjects ||
-      faculty.length > MAX.faculty
+      faculty.length > MAX.faculty ||
+      note.length > MAX.note
     ) {
       return NextResponse.json({ error: "Некое поле е предолго." }, { status: 400 });
     }
@@ -72,6 +75,7 @@ export async function POST(request: Request) {
       `Телефон: ${phone}`,
       `Предмети: ${subjects}`,
       `Факултет/студии: ${faculty}`,
+      ...(note ? [`Кратко за себе / LinkedIn: ${note}`] : []),
     ].join("\n");
 
     if (!(await notify(text))) {

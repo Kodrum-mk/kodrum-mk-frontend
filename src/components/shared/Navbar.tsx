@@ -227,7 +227,7 @@ export function Navbar() {
             aria-label="Приклучи се на Discord заедницата"
             className="hidden h-10 items-center gap-2 rounded-full bg-teal px-4 text-[14px] font-extrabold text-white shadow-[0_3px_0_var(--color-teal-dk)] transition hover:brightness-110 sm:inline-flex sm:px-5 sm:text-[15px] lg:max-xl:px-3"
           >
-            <ContactIcon name="discord" className="h-[18px] w-[18px]" />
+            <ContactIcon name="discord" className="h-5 w-5 shrink-0" />
             {/* icon only at 1024-1279px, where the links and both buttons do not fit with the label */}
             <span className="lg:max-xl:hidden">Discord</span>
           </a>

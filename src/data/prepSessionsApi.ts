@@ -276,9 +276,11 @@ function mapSubjectToPrepSession(
   let durationStr: string;
   let startDateIso: string | undefined;
   let endDateIso: string | undefined;
+  let days: number | undefined;
 
   if (usesBlocks) {
     const totalDays = dateBlocks.reduce((sum, block) => sum + block.days, 0);
+    days = totalDays;
     let summary = formatDays(totalDays);
     if (dateBlocks.length > 1) {
       summary += ` (${formatBlockCount(dateBlocks.length)})`;
@@ -290,6 +292,9 @@ function mapSubjectToPrepSession(
     endDateIso = dateBlocks[dateBlocks.length - 1].endIso;
   } else {
     let legacyDuration = subject.duration?.trim();
+    // "5" or "4 дена x 3 часа": the leading number is the day count
+    const leadingDays = legacyDuration?.match(/^(\d+)/);
+    if (leadingDays) days = parseInt(leadingDays[1], 10);
     if (legacyDuration && /^\d+$/.test(legacyDuration)) {
       legacyDuration += " денови";
     }
@@ -327,6 +332,7 @@ function mapSubjectToPrepSession(
       : undefined,
     examDate: subject.examDate ? formatMacedonianDate(subject.examDate) : undefined,
     duration: durationStr,
+    days: days && days > 0 ? days : undefined,
     price: subject.price ?? 2500,
     spotsLeft: subject.spotsLeft ?? 10,
     level: "Почетник",

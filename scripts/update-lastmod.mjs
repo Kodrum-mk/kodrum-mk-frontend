@@ -9,7 +9,6 @@ const finki = "src/app/privatni-casovi-finki";
 // sitemap path -> files and folders that make the page (folders are fine: git log takes a pathspec)
 const pages = {
   "/": ["src/app/page.tsx", "src/components/home", "src/data/faq.ts"],
-  "/privatni-casovi-finki": [finki, "src/data/facultyPages.ts", "src/data/finkiSubjects.ts", "src/components/lessons", "src/data/faq.ts"],
   "/privatni-casovi-feit": ["src/app/privatni-casovi-feit", "src/data/facultyPages.ts", "src/components/lessons", "src/data/faq.ts"],
   "/privatni-casovi-mfs": ["src/app/privatni-casovi-mfs", "src/data/facultyPages.ts", "src/components/lessons", "src/data/faq.ts"],
   "/kontakt": ["src/app/kontakt", "src/components/kontakt", "src/data/faq.ts"],

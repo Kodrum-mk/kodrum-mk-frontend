@@ -5,8 +5,6 @@ import { HeroOffers } from "@/components/home/HeroOffers";
 import { CoursesPreview } from "@/components/home/CoursesPreview";
 import { PrepSection } from "@/components/home/PrepSection";
 import { InfoSection } from "@/components/home/InfoSection";
-import { SubjectsSection } from "@/components/lessons/SubjectsSection";
-import { FINKI_PAGE } from "@/data/facultyPages";
 
 export const metadata: Metadata = pageMeta({
   title: "Кодрум – Приватни часови и испитна подготовка ФИНКИ",
@@ -23,9 +21,8 @@ export default function HomePage() {
     <>
       <Hero />
       <HeroOffers />
-      <SubjectsSection page={FINKI_PAGE} />
-      <CoursesPreview />
       <PrepSection />
+      <CoursesPreview />
       <InfoSection />
     </>
   );

@@ -20,6 +20,8 @@ import { CtaBand } from "@/components/lessons/CtaBand";
 export const revalidate = 60;
 
 const BASE = "/privatni-casovi-finki";
+// BASE itself is archived and redirects here; the subject pages keep their URLs under it
+const ALL_SUBJECTS = "/pripremi?fakultet=finki";
 
 const COVERAGE_PILLARS = [
   {
@@ -114,8 +116,8 @@ export default async function FinkiSubjectPage({
         {
           "@type": "ListItem",
           position: 2,
-          name: "Приватни часови за ФИНКИ",
-          item: `${SITE_URL}${BASE}`,
+          name: "Предмети",
+          item: `${SITE_URL}/pripremi`,
         },
         { "@type": "ListItem", position: 3, name: s.name, item: url },
       ],
@@ -145,8 +147,11 @@ export default async function FinkiSubjectPage({
               aria-label="Навигација"
               className="mb-4 text-[14px] text-muted"
             >
-              <Link href={BASE} className="underline-offset-2 hover:underline">
-                Приватни часови за ФИНКИ
+              <Link
+                href={ALL_SUBJECTS}
+                className="underline-offset-2 hover:underline"
+              >
+                Предмети за ФИНКИ
               </Link>{" "}
               / <span>{s.name}</span>
             </nav>
@@ -166,7 +171,7 @@ export default async function FinkiSubjectPage({
                 Договори час
                 <Arrow className="h-5 w-5" />
               </Button>
-              <Button href={BASE} variant="outline" size="lg">
+              <Button href={ALL_SUBJECTS} variant="outline" size="lg">
                 Сите предмети
               </Button>
             </div>

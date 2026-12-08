@@ -37,6 +37,12 @@ const nextConfig: NextConfig = {
         permanent: false,
       },
       {
+        // the ФИНКИ landing page is archived (src/app/_archive); its subject pages under it stay live
+        source: "/privatni-casovi-finki",
+        destination: "/pripremi?fakultet=finki",
+        permanent: false,
+      },
+      {
         source: "/uci",
         destination: "https://ecourses.kodrum.dev",
         permanent: false,

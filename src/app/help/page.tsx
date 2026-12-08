@@ -36,7 +36,7 @@ const topics: Topic[] = [
     title: "Закажување приватен час",
     points: FINKI_STEPS.map((s) => `${s.title}: ${s.text}`),
     links: [
-      { label: "Приватни часови за ФИНКИ", href: "/privatni-casovi-finki" },
+      { label: "Предмети за ФИНКИ", href: "/pripremi?fakultet=finki" },
       { label: "Контакт", href: "/kontakt" },
     ],
   },

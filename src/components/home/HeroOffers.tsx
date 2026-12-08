@@ -2,6 +2,7 @@ import Link from "next/link";
 import Card from "@/components/ui/Card";
 import Reveal from "@/components/ui/Reveal";
 import Arrow from "@/components/ui/Arrow";
+import { COURSES_URL } from "@/lib/site";
 
 type Offer = {
   title: string;
@@ -12,22 +13,22 @@ type Offer = {
 
 const offers: Offer[] = [
   {
-    title: "Часови за ФИНКИ",
-    text: "Индивидуални 1-на-1 или мали групи во Скопје и онлајн, со задачи од минати сесии.",
-    href: "/privatni-casovi-finki",
-    cta: "Види часови за ФИНКИ",
-  },
-  {
-    title: "Припреми",
+    title: "Предмети",
     text: "Во живо или онлајн во мали групи, на однапред одредени датуми по 2-3 часа дневно.",
     href: "/pripremi",
-    cta: "Види ги припремите",
+    cta: "Види ги предметите",
   },
   {
     title: "Онлајн курсеви",
     text: "Видео материјали и задачи достапни во секое време, со поддршка од инструкторот.",
-    href: null,
-    cta: "Наскоро",
+    href: COURSES_URL,
+    cta: "Види ги курсевите",
+  },
+  {
+    title: "Индивидуални Часови",
+    text: "Индивидуални 1-на-1 или мали групи во Скопје и онлајн, со задачи од минати сесии.",
+    href: "/kontakt",
+    cta: "Договори час",
   },
 ];
 

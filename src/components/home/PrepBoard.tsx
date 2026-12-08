@@ -1,10 +1,10 @@
 import type { PrepSession } from "@/types";
 import { NoPreps } from "@/components/shared/NoPreps";
 
-/** The "Следни припреми" board: an icon header and one row per session (title, faculty chip, start date). */
+/** The "Следни предмети" board: an icon header and one row per session (title, faculty chip, start date). */
 export function PrepBoard({
   sessions,
-  title = "Следни припреми",
+  title = "Следни предмети",
 }: {
   sessions: PrepSession[];
   title?: string;

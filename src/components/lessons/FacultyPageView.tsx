@@ -115,14 +115,14 @@ export async function FacultyPageView({ page }: { page: FacultyPage }) {
           <Reveal>
             <SectionHeading
               kicker="Кус и интензивен термин"
-              title={`Следни припреми за ${page.code}`}
+              title={`Следни предмети за ${page.code}`}
               intro="Ако повеќе ти одговара подготовка пред испит, ова се тековните припреми."
             />
           </Reveal>
           <Reveal delay={120} className="mx-auto max-w-2xl">
             <PrepBoard
               sessions={live.slice(0, 6)}
-              title={`Припреми за ${page.code}`}
+              title={`Предмети за ${page.code}`}
             />
             <div className="mt-6 text-center">
               <Button href="/pripremi" variant="teal" size="md">

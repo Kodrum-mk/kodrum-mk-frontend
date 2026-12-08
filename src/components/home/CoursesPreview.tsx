@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Button from "@/components/ui/Button";
 import SectionHeading from "@/components/ui/SectionHeading";
+import { COURSES_URL } from "@/lib/site";
 
 interface FacultyCard {
   id: string;
@@ -100,12 +101,16 @@ export function CoursesPreview() {
     <section className="relative overflow-hidden pb-16 pt-4 sm:pb-20">
       <div className="u-wrap">
         <SectionHeading
-          kicker="Наскоро"
           title="Курсеви"
-          intro="Подготвуваме онлајн курсеви по факултет, за предметите подолу."
+          intro="Онлајн курсеви по факултет, за предметите подолу."
         />
         <div className="-mt-2 mb-10 flex flex-wrap justify-center gap-3">
-          <Button variant="teal" size="lg" disabled>
+          <Button
+            href={COURSES_URL}
+            variant="teal"
+            size="lg"
+            data-analytics-subject="Курсеви: Види ги сите"
+          >
             Види ги сите
           </Button>
           <Button

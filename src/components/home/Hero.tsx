@@ -2,16 +2,11 @@ import Link from "next/link";
 import Button from "@/components/ui/Button";
 import Arrow from "@/components/ui/Arrow";
 import Reveal from "@/components/ui/Reveal";
+import { SignupButton } from "@/components/signup/SignupButton";
 import { loadPrepSessions } from "@/data/prepSessionsApi";
+import { PREP_FACULTIES, prepFacultyHref } from "@/data/prepFaculties";
 import { cn } from "@/utils/cn";
 import type { PrepSession } from "@/types";
-
-const faculties: { name: string; href?: string }[] = [
-  { name: "ФИНКИ", href: "/privatni-casovi-finki" },
-  { name: "ФЕИТ", href: "/privatni-casovi-feit" },
-  { name: "МФС", href: "/privatni-casovi-mfs" },
-  { name: "Економски" },
-];
 
 const pill =
   "block rounded-full border-2 border-line bg-white px-4 py-2 text-[15px] font-extrabold text-ink shadow-[0_6px_16px_-12px_rgba(30,66,74,.5)]";
@@ -97,29 +92,27 @@ export async function Hero() {
             Испитна подготовка
           </p>
           <h1 className="mt-3 text-balance text-[clamp(2.1rem,5vw,3.6rem)] font-extrabold leading-[1.08] tracking-[-.03em] text-ink">
-            Приватни часови и припреми за испити во Скопје
+            Приватни часови за испити
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-[18px] leading-relaxed text-body sm:text-[19px] lg:mx-0">
-            За студенти од ФИНКИ, ФЕИТ, МФС и Економски: решаваме реални испитни
-            задачи, во мали групи или 1-на-1, во живо или онлајн.
+            За студенти од ФИНКИ, ФЕИТ и Машински: Се спремаме за испит,
+            решаваме испитни задачи, во живо или онлајн.
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-3 lg:justify-start">
-            <Button
-              href="/kontakt"
-              variant="yellow"
-              size="lg"
-              data-analytics-subject="Пријави се за предмет"
+            <SignupButton
+              sessions={sessions}
+              analyticsSubject="Пријави се на Предмет"
             >
-              Пријави се за предмет
+              Пријави се на Предмет
               <Arrow className="h-5 w-5" />
-            </Button>
+            </SignupButton>
             <Button
               href="/pripremi"
               variant="outline"
               size="lg"
-              data-analytics-subject="Види предмети"
+              data-analytics-subject="Види Предмети"
             >
-              Види предмети
+              Види Предмети
             </Button>
           </div>
           <div className="mt-8">
@@ -127,21 +120,17 @@ export async function Hero() {
               За студенти од:
             </p>
             <ul className="flex flex-wrap justify-center gap-2.5 lg:justify-start">
-              {faculties.map((f) => (
-                <li key={f.name}>
-                  {f.href ? (
-                    <Link
-                      href={f.href}
-                      className={cn(
-                        pill,
-                        "transition hover:border-teal hover:text-teal-dk",
-                      )}
-                    >
-                      {f.name}
-                    </Link>
-                  ) : (
-                    <span className={pill}>{f.name}</span>
-                  )}
+              {PREP_FACULTIES.map((f) => (
+                <li key={f.id}>
+                  <Link
+                    href={prepFacultyHref(f.id)}
+                    className={cn(
+                      pill,
+                      "transition hover:border-teal hover:text-teal-dk",
+                    )}
+                  >
+                    {f.label}
+                  </Link>
                 </li>
               ))}
             </ul>

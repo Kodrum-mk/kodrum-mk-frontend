@@ -3,17 +3,27 @@ import Link from "next/link";
 import ContactIcon from "@/components/contact/icons";
 import ContactButtons from "@/components/contact/ContactButtons";
 import Arrow from "@/components/ui/Arrow";
-import { ADDRESS, EMAIL, JUNIOR_URL, PHONE, SOCIALS } from "@/lib/site";
+import { PREP_FACULTIES, prepFacultyHref } from "@/data/prepFaculties";
+import {
+  ADDRESS,
+  COURSES_URL,
+  EMAIL,
+  JUNIOR_URL,
+  PHONE,
+  SOCIALS,
+} from "@/lib/site";
 
 /** Same layout as the Kodrum Junior footer (junior-kodrum-mk SiteFooter), with this site's links. */
 // href null: not offered yet, shown with a «Наскоро» chip like in the navbar.
 const OFFER: { label: string; href: string | null; chip?: string }[] = [
-  { label: "Часови за ФИНКИ", href: "/privatni-casovi-finki" },
-  { label: "Часови за ФЕИТ", href: null },
-  { label: "Часови за МФС", href: null },
+  ...PREP_FACULTIES.map((f) => ({
+    label: `Часови за ${f.label}`,
+    href: prepFacultyHref(f.id),
+  })),
   { label: "Приватни часови за деца", href: JUNIOR_URL, chip: "8–18 год." },
-  { label: "Припреми", href: "/pripremi" },
+  { label: "Предмети", href: "/pripremi" },
   { label: "Промо пакети", href: "/promo-paketi" },
+  { label: "Курсеви", href: COURSES_URL },
 ];
 
 const LINKS = [

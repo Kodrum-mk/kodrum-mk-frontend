@@ -2,61 +2,48 @@
 
 import { eventColors } from "@/data/prepSessions";
 import { loadPrepSessions } from "@/data/prepSessionsApi";
-import type { PrepSession, ReferralSource, SignupFormState } from "@/types";
+import {
+  FACULTY_PARAM,
+  findPrepFaculty,
+  prepFacultyFor,
+} from "@/data/prepFaculties";
+import type { PrepSession } from "@/types";
 import { cn } from "@/utils/cn";
 import {
+  getDaysUntilStart,
+  hasSessionStarted,
+  parseIsoDate,
+} from "@/utils/prepDates";
+import {
   Calendar as CalendarIcon,
-  Clock,
   FileText,
   GraduationCap,
   Search,
   User,
 } from "lucide-react";
-import type { FormEvent } from "react";
-import { useEffect, useMemo, useState } from "react";
-import { PrepPrice } from "./PrepPrice";
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { NoPreps } from "@/components/shared/NoPreps";
+import { SignupDialog } from "@/components/signup/SignupDialog";
 
-const referralSourceOptions: { value: ReferralSource; label: string }[] = [
-  { value: "social", label: "Содржина на социјални мрежи" },
-  { value: "friend", label: "Пријател" },
-  { value: "group", label: "Порака во група" },
-  { value: "returning", label: "Повторно се пријавувам" },
-  { value: "other", label: "Друго" },
-];
+const ALL_FILTER = "Сите Предмети";
 
-// The API stores the referral source as free text, so send the human-readable
-// label of the picked option — or, for "other", whatever the user typed.
-function getReferralSourceLabel(form: SignupFormState) {
-  if (form.referralSource === "other") {
-    return form.referralSourceOther.trim();
-  }
-  const option = referralSourceOptions.find(
-    (item) => item.value === form.referralSource,
-  );
-  return option?.label ?? "";
-}
-
-const emptySignupForm: SignupFormState = {
-  ime: "",
-  prezime: "",
-  email: "",
-  telefon: "",
-  discordUsername: "",
-  attendancePreference: "physical",
-  referralSource: "",
-  referralSourceOther: "",
-  referredBy: "",
-  poraka: "",
-};
-
-function isValidEmail(email: string) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+/**
+ * Reports ?fakultet= from the URL. It sits in its own Suspense boundary because useSearchParams would
+ * otherwise make the whole page render only in the browser.
+ */
+function FacultyParam({ onChange }: { onChange: (id: string | null) => void }) {
+  const param = useSearchParams().get(FACULTY_PARAM);
+  useEffect(() => {
+    onChange(param);
+  }, [param, onChange]);
+  return null;
 }
 
 function SessionCardSkeleton() {
   return (
-    <div className="rounded-3xl border-2 border-line bg-white p-6 shadow-[0_24px_50px_-40px_rgba(30,66,74,.6)] min-h-[540px] animate-pulse">
+    <div className="rounded-3xl border-2 border-line bg-white p-6 shadow-[0_24px_50px_-40px_rgba(30,66,74,.6)] min-h-[380px] animate-pulse">
       <div className="flex items-center justify-between mb-4">
         <div className="h-6 w-28 rounded-full bg-teal-lt" />
         <div className="h-6 w-20 rounded bg-yellow/30" />
@@ -285,20 +272,6 @@ function getEventsForWeek(
   return result;
 }
 
-function parseIsoDate(value?: string) {
-  if (!value) return null;
-  const parts = value.split("-").map(Number);
-  const parsed =
-    parts.length === 3 && parts.every(Number.isFinite)
-      ? new Date(parts[0], parts[1] - 1, parts[2])
-      : new Date(value);
-  return Number.isNaN(parsed.getTime()) ? null : parsed;
-}
-
-function startOfLocalDay(date: Date) {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
-}
-
 function getRegistrationNotice(session: PrepSession) {
   const daysUntilStart = getDaysUntilStart(session);
 
@@ -329,37 +302,10 @@ function getRegistrationNotice(session: PrepSession) {
   }
 }
 
-function getDaysUntilStart(session: PrepSession) {
-  const start = parseIsoDate(session.startDateIso);
-  if (!start) return Number.POSITIVE_INFINITY;
-  const today = startOfLocalDay(new Date());
-  const startDay = startOfLocalDay(start);
-  return Math.round((startDay.getTime() - today.getTime()) / 86_400_000);
-}
-
-function hasSessionStarted(session: PrepSession) {
-  return getDaysUntilStart(session) <= 0;
-}
-
 function getUrgencyRank(session: PrepSession) {
   const daysUntilStart = getDaysUntilStart(session);
   if (daysUntilStart >= 1 && daysUntilStart <= 3) return daysUntilStart;
   return Number.POSITIVE_INFINITY;
-}
-
-function formatPaymentDeadline(session: PrepSession) {
-  const start = parseIsoDate(session.startDateIso);
-  if (!start) return null;
-
-  const deadline = new Date(
-    start.getFullYear(),
-    start.getMonth(),
-    start.getDate() - 1,
-  );
-  return new Intl.DateTimeFormat("mk-MK", {
-    day: "numeric",
-    month: "long",
-  }).format(deadline);
 }
 
 /**
@@ -373,19 +319,6 @@ function getScheduleRow(session: PrepSession, singleLabel: string) {
     return { label: "Термини", value: session.datesLabel };
   }
   return { label: singleLabel, value: session.startDate };
-}
-
-/**
- * The schedule as it is stamped onto the application. `attendanceText` is a
- * Strapi string column, so a subject with many blocks falls back to a compact
- * summary rather than overflowing it.
- */
-function formatAttendanceSchedule(session: PrepSession) {
-  const full = session.datesLabel ?? session.startDate;
-  if (full.length <= 180) return full;
-
-  const blockCount = session.dateBlocks?.length ?? 0;
-  return `од ${session.startDate}, ${blockCount} термини`;
 }
 
 function formatSpots(session: PrepSession) {
@@ -498,34 +431,18 @@ function getSessionMonthKeys(session: PrepSession) {
 }
 
 export function PripremiClient() {
+  const router = useRouter();
+  const pathname = usePathname();
   const [sessions, setSessions] = useState<PrepSession[]>([]);
   const [query, setQuery] = useState("");
-  const [activeFilter, setActiveFilter] = useState("Сите Предмети");
+  // ?fakultet= : a PREP_FACULTIES id (finki, feit, masinski) or, for any other faculty, its label
+  const [facultyParam, setFacultyParam] = useState<string | null>(null);
   const [selectedEvent, setSelectedEvent] = useState<PrepSession | null>(null);
 
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isFallbackData, setIsFallbackData] = useState(false);
   const [signupSession, setSignupSession] = useState<PrepSession | null>(null);
-  const [signupForm, setSignupForm] =
-    useState<SignupFormState>(emptySignupForm);
-  const [isSignupSubmitting, setIsSignupSubmitting] = useState(false);
-  const [signupStatus, setSignupStatus] = useState<{
-    type: "success" | "error";
-    message: string;
-  } | null>(null);
-  const [globalNotification, setGlobalNotification] = useState<string | null>(
-    null,
-  );
-
-  useEffect(() => {
-    if (globalNotification) {
-      const timer = setTimeout(() => {
-        setGlobalNotification(null);
-      }, 5000);
-      return () => clearTimeout(timer);
-    }
-  }, [globalNotification]);
 
   useEffect(() => {
     let isMounted = true;
@@ -554,16 +471,41 @@ export function PripremiClient() {
 
   const eventColorMap = useMemo(() => buildEventColorMap(sessions), [sessions]);
 
+  const requested = findPrepFaculty(facultyParam);
+
   const filters = useMemo(() => {
     const facultySet = new Set(sessions.map((session) => session.faculty));
-    return ["Сите Предмети", ...Array.from(facultySet)];
-  }, [sessions]);
-
-  useEffect(() => {
-    if (!filters.includes(activeFilter)) {
-      setActiveFilter("Сите Предмети");
+    // a faculty picked in the navbar gets its chip even with no subjects yet, so the page never quietly shows all
+    if (requested && !Array.from(facultySet).some((f) => requested.match.test(f))) {
+      facultySet.add(requested.label);
     }
-  }, [activeFilter, filters]);
+    return [ALL_FILTER, ...Array.from(facultySet)];
+  }, [sessions, requested]);
+
+  const activeFilter = useMemo(() => {
+    if (!facultyParam) return ALL_FILTER;
+    if (requested) {
+      return (
+        filters.find((f) => f !== ALL_FILTER && requested.match.test(f)) ??
+        ALL_FILTER
+      );
+    }
+    return filters.includes(facultyParam) ? facultyParam : ALL_FILTER;
+  }, [facultyParam, requested, filters]);
+
+  // The chip goes into the URL too, so a navbar link to another faculty (or the same one) always applies.
+  function selectFilter(filter: string) {
+    const id =
+      filter === ALL_FILTER ? null : (prepFacultyFor(filter)?.id ?? filter);
+    setFacultyParam(id);
+    const params = new URLSearchParams(window.location.search);
+    if (id) params.set(FACULTY_PARAM, id);
+    else params.delete(FACULTY_PARAM);
+    const search = params.toString();
+    router.replace(search ? `${pathname}?${search}` : pathname, {
+      scroll: false,
+    });
+  }
 
   const filtered = useMemo(() => {
     return sessions
@@ -573,7 +515,7 @@ export function PripremiClient() {
           s.title.toLowerCase().includes(query.toLowerCase()) ||
           s.faculty.toLowerCase().includes(query.toLowerCase());
         const matchesFilter =
-          activeFilter === "Сите Предмети" || s.faculty === activeFilter;
+          activeFilter === ALL_FILTER || s.faculty === activeFilter;
         return matchesQuery && matchesFilter;
       })
       .sort((a, b) => {
@@ -607,10 +549,6 @@ export function PripremiClient() {
     ? getRegistrationNotice(selectedEvent)
     : null;
 
-  const paymentDeadline = signupSession
-    ? formatPaymentDeadline(signupSession)
-    : null;
-
   useEffect(() => {
     if (
       !selectedEvent ||
@@ -622,112 +560,6 @@ export function PripremiClient() {
 
   function openSignup(session: PrepSession) {
     setSignupSession(session);
-    setSignupStatus(null);
-    document.body.style.overflow = "hidden";
-  }
-
-  function closeSignup() {
-    if (isSignupSubmitting) return;
-    setSignupSession(null);
-    setSignupStatus(null);
-    document.body.style.overflow = "";
-  }
-
-  useEffect(() => {
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape" && signupSession) {
-        closeSignup();
-      }
-    }
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [signupSession, isSignupSubmitting]);
-
-  function updateSignupField<K extends keyof SignupFormState>(
-    key: K,
-    value: SignupFormState[K],
-  ) {
-    setSignupForm((current) => ({ ...current, [key]: value }));
-  }
-
-  async function submitSignup(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!signupSession) return;
-
-    setIsSignupSubmitting(true);
-    setSignupStatus(null);
-
-    try {
-      if (!isValidEmail(signupForm.email)) {
-        throw new Error("Внесете валиден email.");
-      }
-
-      if (!signupForm.discordUsername.trim()) {
-        throw new Error("Discord корисничко име е задолжително.");
-      }
-
-      if (!signupForm.referralSource) {
-        throw new Error("Изберете како слушнавте за нас.");
-      }
-
-      if (
-        signupForm.referralSource === "other" &&
-        !signupForm.referralSourceOther.trim()
-      ) {
-        throw new Error("Напишете како слушнавте за нас.");
-      }
-
-      const referralSourceLabel = getReferralSourceLabel(signupForm);
-      const referredBy = signupForm.referredBy.trim();
-
-      const response = await fetch("/api/applications", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...signupForm,
-          prepSessionId: signupSession.prepSessionId,
-          subjectId: signupSession.subjectId ?? signupSession.id,
-          subjectName: signupSession.title,
-          prepSessionTitle: signupSession.title,
-          faculty: signupSession.faculty,
-          attendancePreference: signupForm.attendancePreference,
-          attendanceText: `${
-            signupForm.attendancePreference === "online"
-              ? "онлајн"
-              : "физичко присуство"
-          }, ${formatAttendanceSchedule(signupSession)}`,
-          coursePrice: String(signupSession.price ?? "Цената не е достапна"),
-          referralSource: referralSourceLabel,
-          referredBy,
-          poraka: [
-            signupForm.poraka,
-            `Припрема: ${signupSession.title}`,
-            `Факултет: ${signupSession.faculty}`,
-          ]
-            .filter(Boolean)
-            .join("\n"),
-        }),
-      });
-      const payload = (await response.json()) as { error?: string };
-
-      if (!response.ok) {
-        throw new Error(payload.error || "Неуспешно зачувување.");
-      }
-
-      setSignupForm(emptySignupForm);
-      setGlobalNotification(
-        "Успешно се пријавивте ве молам проверете го вашиот email за наредни инструкции",
-      );
-      closeSignup();
-    } catch (error) {
-      setSignupStatus({
-        type: "error",
-        message:
-          error instanceof Error ? error.message : "Неуспешно зачувување.",
-      });
-    } finally {
-      setIsSignupSubmitting(false);
-    }
   }
 
   return (
@@ -744,19 +576,20 @@ export function PripremiClient() {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Пребарај припрема, предмет или факултет..."
+              placeholder="Пребарај предмет или факултет..."
               className="w-full rounded-full border-2 border-line bg-white py-3.5 pl-12 pr-5 text-[16px] text-ink shadow-[0_12px_32px_-24px_rgba(30,66,74,.5)] outline-none transition placeholder:text-muted/70 focus:border-teal focus:ring-4 focus:ring-teal/20"
             />
           </div>
           <div
             className="flex flex-wrap gap-2"
             role="group"
-            aria-label="Филтрирај припреми"
+            aria-label="Филтрирај предмети"
           >
             {filters.map((f) => (
               <button
                 key={f}
-                onClick={() => setActiveFilter(f)}
+                type="button"
+                onClick={() => selectFilter(f)}
                 aria-pressed={activeFilter === f}
                 className={cn(
                   "rounded-full px-4 py-2 text-[15px] font-extrabold transition",
@@ -791,9 +624,26 @@ export function PripremiClient() {
           ) : sessions.length === 0 && !errorMessage ? (
             <NoPreps className="mx-auto max-w-2xl text-center" />
           ) : filtered.length === 0 ? (
-            <p className="py-12 text-center text-[17px] font-semibold text-muted">
-              Нема пронајдени припреми.
-            </p>
+            activeFilter !== ALL_FILTER && !query.trim() ? (
+              <div className="py-12 text-center">
+                <p className="text-[17px] font-semibold text-muted">
+                  Моментално нема активни предмети за {activeFilter}.
+                </p>
+                <p className="mt-2 text-[16px] text-body">
+                  <Link
+                    href="/kontakt"
+                    className="font-bold text-teal-dk underline underline-offset-2"
+                  >
+                    Пиши ни
+                  </Link>{" "}
+                  за предметот што ти треба.
+                </p>
+              </div>
+            ) : (
+              <p className="py-12 text-center text-[17px] font-semibold text-muted">
+                Нема пронајдени предмети.
+              </p>
+            )
           ) : (
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
               {filtered.map((session) => {
@@ -805,7 +655,7 @@ export function PripremiClient() {
                     data-analytics-subject={session.title}
                     data-analytics-cta="booking"
                     className={cn(
-                      "flex min-h-[540px] flex-col rounded-3xl border-2 border-line bg-white p-6 shadow-[0_24px_50px_-40px_rgba(30,66,74,.6)] transition hover:shadow-[0_30px_60px_-34px_rgba(30,66,74,.7)] sm:p-7",
+                      "flex flex-col rounded-3xl border-2 border-line bg-white p-6 shadow-[0_24px_50px_-40px_rgba(30,66,74,.6)] transition hover:shadow-[0_30px_60px_-34px_rgba(30,66,74,.7)] sm:p-7",
                       notice?.cardClass,
                     )}
                   >
@@ -848,16 +698,6 @@ export function PripremiClient() {
                           Icon: FileText,
                           label: "Испит",
                           value: session.examDate,
-                        },
-                        {
-                          Icon: Clock,
-                          label: "Траење",
-                          value: session.duration,
-                        },
-                        {
-                          Icon: GraduationCap,
-                          label: "Ниво",
-                          value: session.level,
                         },
                       ]
                         .filter((item) => item.value != null)
@@ -906,14 +746,10 @@ export function PripremiClient() {
                           </div>
                         ))}
                     </div>
-                    <PrepPrice price={session.price} className="mb-3 mt-auto" />
-                    <p className="mb-3 text-center text-[14px] font-semibold text-muted">
-                      Не мора да платиш сега.
-                    </p>
                     <button
                       type="button"
                       onClick={() => openSignup(session)}
-                      className="w-full rounded-xl bg-yellow px-6 py-4 text-center text-[17px] font-black tracking-wide text-ink shadow-[0_5px_0_#c99f00] transition hover:translate-y-0.5 hover:shadow-[0_3px_0_#c99f00]"
+                      className="mt-auto w-full rounded-xl bg-yellow px-6 py-4 text-center text-[17px] font-black tracking-wide text-ink shadow-[0_5px_0_#c99f00] transition hover:translate-y-0.5 hover:shadow-[0_3px_0_#c99f00]"
                     >
                       Пријави се
                     </button>
@@ -933,7 +769,7 @@ export function PripremiClient() {
               Календар
             </h2>
             <p className="text-[17px] text-body sm:text-[18px]">
-              Прелистај ги сите идни припремни сесии по датум.
+              Прелистај ги сите идни предмети по датум.
             </p>
           </div>
 
@@ -945,7 +781,7 @@ export function PripremiClient() {
               <div className="space-y-8">
                 {availableMonths.length === 0 && (
                   <div className="rounded-3xl border-2 border-line bg-white p-6 shadow-[0_24px_50px_-40px_rgba(30,66,74,.6)] text-center text-[17px] font-semibold text-body">
-                    Нема закажано припреми за овој период.
+                    Нема закажано предмети за овој период.
                   </div>
                 )}
                 {availableMonths.map((monthData) => {
@@ -1094,7 +930,7 @@ export function PripremiClient() {
               {/* Event detail panel */}
               <div className="rounded-3xl border-2 border-line bg-white p-6 shadow-[0_24px_50px_-40px_rgba(30,66,74,.6)] sticky top-28 h-fit">
                 <h3 className="mb-5 text-[22px] font-extrabold text-ink">
-                  Детали за припремата
+                  Детали за предметот
                 </h3>
                 {selectedEvent ? (
                   <div className="space-y-4">
@@ -1114,7 +950,7 @@ export function PripremiClient() {
                       )}
                     </div>
                     <h4 className="text-[24px] font-extrabold leading-snug text-ink">
-                      {selectedEvent.title} - {selectedEvent.price} МКД
+                      {selectedEvent.title}
                     </h4>
                     <p className="text-[17px] leading-relaxed text-body">
                       {selectedEvent.description}
@@ -1124,11 +960,6 @@ export function PripremiClient() {
                         {
                           Icon: CalendarIcon,
                           ...getScheduleRow(selectedEvent, "Датум"),
-                        },
-                        {
-                          Icon: Clock,
-                          label: "Траење",
-                          value: selectedEvent.duration,
                         },
                         {
                           Icon: User,
@@ -1175,9 +1006,6 @@ export function PripremiClient() {
                         ))}
                     </div>
                     <div>
-                      <p className="mb-3 text-center text-[14px] font-semibold text-muted">
-                        Не мора да платиш сега.
-                      </p>
                       <button
                         type="button"
                         onClick={() => openSignup(selectedEvent)}
@@ -1200,333 +1028,16 @@ export function PripremiClient() {
         </div>
       </div>
 
+      <Suspense fallback={null}>
+        <FacultyParam onChange={setFacultyParam} />
+      </Suspense>
+
       {signupSession && (
-        <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/60 px-4 py-6"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="signup-title"
-        >
-          <div className="max-h-full w-full max-w-xl overflow-y-auto rounded-3xl border border-line bg-white p-6 shadow-[0_40px_90px_-30px_rgba(30,66,74,.6)] sm:p-8">
-            <div className="mb-5 flex items-start justify-between gap-4">
-              <div>
-                <p className="mb-1 text-[14px] font-black uppercase tracking-[.14em] text-teal">
-                  {signupSession.faculty}
-                </p>
-                <h2
-                  id="signup-title"
-                  className="text-[24px] font-extrabold leading-snug text-ink"
-                >
-                  {signupSession.title}
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={closeSignup}
-                className="rounded-full border-2 border-line px-4 py-2 text-[14px] font-extrabold text-ink transition hover:border-teal hover:bg-paper-2"
-              >
-                Затвори
-              </button>
-            </div>
-
-            <form className="space-y-4" onSubmit={submitSignup}>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label
-                    htmlFor="signup-ime"
-                    className="mb-1.5 block text-[15px] font-bold text-ink"
-                  >
-                    Име *
-                  </label>
-                  <input
-                    id="signup-ime"
-                    required
-                    value={signupForm.ime}
-                    onChange={(event) =>
-                      updateSignupField("ime", event.target.value)
-                    }
-                    className="w-full rounded-2xl border-2 border-line bg-white px-4 py-3 text-[16px] text-ink outline-none transition focus:border-teal focus:ring-4 focus:ring-teal/20"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="signup-prezime"
-                    className="mb-1.5 block text-[15px] font-bold text-ink"
-                  >
-                    Презиме *
-                  </label>
-                  <input
-                    id="signup-prezime"
-                    required
-                    value={signupForm.prezime}
-                    onChange={(event) =>
-                      updateSignupField("prezime", event.target.value)
-                    }
-                    className="w-full rounded-2xl border-2 border-line bg-white px-4 py-3 text-[16px] text-ink outline-none transition focus:border-teal focus:ring-4 focus:ring-teal/20"
-                  />
-                </div>
-              </div>
-              <div>
-                <label
-                  htmlFor="signup-email"
-                  className="mb-1.5 block text-[15px] font-bold text-ink"
-                >
-                  Email *
-                </label>
-                <input
-                  id="signup-email"
-                  type="email"
-                  required
-                  value={signupForm.email}
-                  onChange={(event) =>
-                    updateSignupField("email", event.target.value)
-                  }
-                  className="w-full rounded-2xl border-2 border-line bg-white px-4 py-3 text-[16px] text-ink outline-none transition focus:border-teal focus:ring-4 focus:ring-teal/20"
-                />
-                <p className="mt-2 text-[14px] text-muted">
-                  Ќе добиете email со информации за уплата или следни чекори.
-                </p>
-              </div>
-              <div>
-                <label
-                  htmlFor="signup-telefon"
-                  className="mb-1.5 block text-[15px] font-bold text-ink"
-                >
-                  Телефон *
-                </label>
-                <input
-                  id="signup-telefon"
-                  required
-                  value={signupForm.telefon}
-                  onChange={(event) =>
-                    updateSignupField("telefon", event.target.value)
-                  }
-                  className="w-full rounded-2xl border-2 border-line bg-white px-4 py-3 text-[16px] text-ink outline-none transition focus:border-teal focus:ring-4 focus:ring-teal/20"
-                />
-                <p className="mt-2 text-[14px] text-muted">
-                  Ќе бидете додадени во Viber група по уплатата.
-                </p>
-              </div>
-              <div>
-                <label className="mb-1.5 block text-[15px] font-bold text-ink">
-                  Начин на присуство *
-                </label>
-                <div className="grid grid-cols-2 overflow-hidden rounded-2xl border-2 border-line bg-white p-1">
-                  {[
-                    { value: "physical", label: "Физичко присуство" },
-                    { value: "online", label: "Онлајн" },
-                  ].map((option) => (
-                    <button
-                      key={option.value}
-                      type="button"
-                      onClick={() =>
-                        setSignupForm((current) => ({
-                          ...current,
-                          attendancePreference: option.value as
-                            | "online"
-                            | "physical",
-                        }))
-                      }
-                      className={cn(
-                        "min-h-11 rounded-xl px-3 text-[15px] font-extrabold transition",
-                        signupForm.attendancePreference === option.value
-                          ? "bg-teal text-white shadow-[0_3px_0_var(--color-teal-dk)]"
-                          : "bg-transparent text-body hover:bg-paper-2",
-                      )}
-                    >
-                      {option.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <label
-                  htmlFor="signup-discord"
-                  className="mb-1.5 block text-[15px] font-bold text-ink"
-                >
-                  Discord корисничко име *
-                </label>
-                <input
-                  id="signup-discord"
-                  value={signupForm.discordUsername}
-                  onChange={(event) =>
-                    updateSignupField("discordUsername", event.target.value)
-                  }
-                  className="w-full rounded-2xl border-2 border-line bg-white px-4 py-3 text-[16px] text-ink outline-none transition focus:border-teal focus:ring-4 focus:ring-teal/20"
-                />
-              </div>
-              <div>
-                <span
-                  id="signup-referral-source-label"
-                  className="mb-1.5 block text-[15px] font-bold text-ink"
-                >
-                  Како слушна за нас? *
-                </span>
-                <div
-                  role="group"
-                  aria-labelledby="signup-referral-source-label"
-                  className="flex flex-wrap gap-2"
-                >
-                  {referralSourceOptions.map((option) => (
-                    <button
-                      key={option.value}
-                      type="button"
-                      onClick={() =>
-                        setSignupForm((current) => ({
-                          ...current,
-                          referralSource: option.value,
-                          referralSourceOther:
-                            option.value === "other"
-                              ? current.referralSourceOther
-                              : "",
-                        }))
-                      }
-                      aria-pressed={signupForm.referralSource === option.value}
-                      className={cn(
-                        "min-h-11 rounded-full border-2 px-4 text-[15px] font-extrabold transition",
-                        signupForm.referralSource === option.value
-                          ? "border-teal bg-teal text-white"
-                          : "border-line bg-white text-body hover:border-teal",
-                      )}
-                    >
-                      {option.label}
-                    </button>
-                  ))}
-                </div>
-                {signupForm.referralSource === "other" && (
-                  <input
-                    id="signup-referral-other"
-                    aria-label="Напиши како слушна за нас"
-                    placeholder="Напиши како слушна за нас"
-                    value={signupForm.referralSourceOther}
-                    onChange={(event) =>
-                      updateSignupField(
-                        "referralSourceOther",
-                        event.target.value,
-                      )
-                    }
-                    className="mt-2 w-full rounded-2xl border-2 border-line bg-white px-4 py-3 text-[16px] text-ink outline-none transition focus:border-teal focus:ring-4 focus:ring-teal/20"
-                  />
-                )}
-              </div>
-              <div>
-                <label
-                  htmlFor="signup-referred-by"
-                  className="mb-1.5 block text-[15px] font-bold text-ink"
-                >
-                  Кој те препорача?
-                </label>
-                <input
-                  id="signup-referred-by"
-                  placeholder="Име и презиме"
-                  value={signupForm.referredBy}
-                  onChange={(event) =>
-                    updateSignupField("referredBy", event.target.value)
-                  }
-                  className="w-full rounded-2xl border-2 border-line bg-white px-4 py-3 text-[16px] text-ink outline-none transition focus:border-teal focus:ring-4 focus:ring-teal/20"
-                />
-                <p className="mt-2 text-[14px] text-muted">
-                  Ако те препорачал пријател, напиши го неговото име и презиме -
-                  двајцата добивате 10% попуст.
-                </p>
-              </div>
-              <div>
-                <label
-                  htmlFor="signup-poraka"
-                  className="mb-1.5 block text-[15px] font-bold text-ink"
-                >
-                  Белешка
-                </label>
-                <textarea
-                  id="signup-poraka"
-                  rows={3}
-                  value={signupForm.poraka}
-                  onChange={(event) =>
-                    updateSignupField("poraka", event.target.value)
-                  }
-                  className="w-full rounded-2xl border-2 border-line bg-white px-4 py-3 text-[16px] text-ink outline-none transition focus:border-teal focus:ring-4 focus:ring-teal/20 resize-none"
-                />
-              </div>
-
-              {signupSession.price != null && (
-                <div className="rounded-2xl border-2 border-yellow bg-yellow-lt px-4 py-3 text-[16px] text-ink">
-                  <p className="font-bold">
-                    Цената на припремата е {signupSession.price} денари.
-                  </p>
-                  {paymentDeadline && (
-                    <p className="mt-1 text-body">
-                      Уплатата треба да се изврши до {paymentDeadline}.
-                    </p>
-                  )}
-                </div>
-              )}
-
-              {signupStatus && (
-                <div
-                  className={cn(
-                    "rounded-2xl border-2 px-4 py-3 text-[16px] font-semibold text-ink",
-                    signupStatus.type === "success"
-                      ? "border-teal/30 bg-teal-lt"
-                      : "border-yellow bg-yellow-lt",
-                  )}
-                >
-                  {signupStatus.message}
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={isSignupSubmitting}
-                className="w-full rounded-xl bg-teal px-6 py-4 text-[16px] font-black tracking-wide text-white shadow-[0_4px_0_var(--color-teal-dk)] outline-none transition hover:translate-y-0.5 hover:shadow-[0_2px_0_var(--color-teal-dk)] focus-visible:ring-4 focus-visible:ring-teal-dk focus-visible:ring-offset-2 disabled:opacity-70"
-              >
-                {isSignupSubmitting ? "Се зачувува..." : "Испрати пријава"}
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {globalNotification && (
-        <div className="step-in fixed right-3 top-3 z-[100] max-w-md rounded-2xl border border-l-4 border-line border-l-teal bg-white p-4 shadow-[0_24px_60px_-20px_rgba(30,66,74,.55)] sm:right-4 sm:top-4">
-          <div className="flex items-center gap-3">
-            <div className="shrink-0 rounded-full bg-teal-lt p-2">
-              <svg
-                className="h-5 w-5 text-teal-dk"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M5 13l4 4L19 7"
-                />
-              </svg>
-            </div>
-            <p className="text-[16px] font-bold text-ink">
-              {globalNotification}
-            </p>
-            <button
-              onClick={() => setGlobalNotification(null)}
-              className="ml-auto text-muted hover:text-ink"
-            >
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              </svg>
-            </button>
-          </div>
-        </div>
+        <SignupDialog
+          key={signupSession.id}
+          session={signupSession}
+          onClose={() => setSignupSession(null)}
+        />
       )}
     </>
   );

@@ -4,8 +4,10 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
+import type { AnchorHTMLAttributes } from "react";
 import ContactIcon from "@/components/contact/icons";
-import { DISCORD_URL, JUNIOR_URL } from "@/lib/site";
+import { PREP_FACULTIES, prepFacultyHref } from "@/data/prepFaculties";
+import { COURSES_URL, DISCORD_URL, JUNIOR_URL } from "@/lib/site";
 import { cn } from "@/utils/cn";
 
 type NavLink = { label: string; href: string | null; disabled?: boolean };
@@ -13,24 +15,24 @@ type NavGroup = { label: string; children: NavLink[] };
 type NavItem = NavLink | NavGroup;
 
 const isGroup = (i: NavItem): i is NavGroup => "children" in i;
+const isExternal = (href: string) => /^https?:/.test(href);
 
 // Desktop shows three dropdowns and one link, centred between the logo and the buttons; the mobile panel lists the same items, grouped. Home is the logo.
 const navItems: NavItem[] = [
   {
     label: "Приватни часови",
-    children: [
-      { label: "ФИНКИ", href: "/privatni-casovi-finki" },
-      { label: "ФЕИТ", href: null, disabled: true },
-      { label: "МФС", href: null, disabled: true },
-      { label: "Приватни часови за деца", href: JUNIOR_URL },
-    ],
+    // each faculty opens /pripremi with its filter selected
+    children: PREP_FACULTIES.map((f) => ({
+      label: f.label,
+      href: prepFacultyHref(f.id),
+    })),
   },
   {
     label: "Понуда",
     children: [
-      { label: "Припреми", href: "/pripremi" },
+      { label: "Предмети", href: "/pripremi" },
+      { label: "Курсеви", href: COURSES_URL },
       { label: "Промо пакети", href: "/promo-paketi" },
-      { label: "Курсеви", href: null, disabled: true },
     ],
   },
   {
@@ -46,6 +48,18 @@ const navItems: NavItem[] = [
 const linkBase = "rounded-full px-3 xl:px-4 py-2.5 text-[15px] font-bold transition";
 const linkIdle = "text-ink hover:bg-teal-lt/70 hover:text-teal-dk";
 const linkActive = "bg-teal-lt text-teal-dk";
+
+/** Next's Link for pages on this site, a plain <a> for another site (Курсеви). */
+function NavAnchor({
+  href,
+  ...props
+}: { href: string } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href">) {
+  return isExternal(href) ? (
+    <a href={href} {...props} />
+  ) : (
+    <Link href={href} {...props} />
+  );
+}
 
 function SoonChip() {
   return (
@@ -70,6 +84,12 @@ export function Navbar() {
   const panelId = useId();
   const menuId = useId();
 
+  const closeMenus = () => {
+    setOpen(false);
+    setMenu(null);
+  };
+
+  // a faculty link changes only the query on /pripremi, so links also close the menus on click (closeMenus)
   useEffect(() => {
     setOpen(false);
     setMenu(null);
@@ -97,8 +117,14 @@ export function Navbar() {
     };
   }, [open, menu]);
 
+  // Links with a query (the faculty filters) or to another site are never marked: only the path is known here,
+  // and reading the query would take the navbar out of the server-rendered HTML.
   const isActive = (href: string) =>
-    href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`);
+    href.includes("?") || isExternal(href)
+      ? false
+      : href === "/"
+        ? path === "/"
+        : path === href || path.startsWith(`${href}/`);
   const groupActive = (g: NavGroup) =>
     g.children.some((l) => l.href && isActive(l.href));
 
@@ -157,16 +183,19 @@ export function Navbar() {
                       <path d="m6 9 6 6 6-6" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                   </button>
-                  {menu === item.label && (
-                    <ul
-                      id={`${menuId}-${idx}`}
-                      className="absolute left-0 top-full z-10 mt-3 w-max min-w-56 space-y-1 rounded-2xl border border-line bg-white p-2 shadow-[0_24px_60px_-20px_rgba(30,66,74,.45)]"
-                    >
+                  {/* Always in the HTML, only hidden while closed: crawlers read links from the markup and never
+                      open a menu, so a menu rendered on click would hide its links from search engines. */}
+                  <ul
+                    id={`${menuId}-${idx}`}
+                    hidden={menu !== item.label}
+                    className="absolute left-0 top-full z-10 mt-3 w-max min-w-56 space-y-1 rounded-2xl border border-line bg-white p-2 shadow-[0_24px_60px_-20px_rgba(30,66,74,.45)]"
+                  >
                       {item.children.map((l) => (
                         <li key={l.label}>
                           {l.href ? (
-                            <Link
+                            <NavAnchor
                               href={l.href}
+                              onClick={closeMenus}
                               aria-current={isActive(l.href) ? "page" : undefined}
                               className={cn(
                                 "block rounded-xl px-4 py-2.5 text-[15px] font-bold",
@@ -176,7 +205,7 @@ export function Navbar() {
                               )}
                             >
                               {l.label}
-                            </Link>
+                            </NavAnchor>
                           ) : (
                             <span
                               aria-disabled="true"
@@ -188,8 +217,7 @@ export function Navbar() {
                           )}
                         </li>
                       ))}
-                    </ul>
-                  )}
+                  </ul>
                 </div>
               ) : (
                 <Link
@@ -285,8 +313,9 @@ export function Navbar() {
                       {links.map((l) => (
                         <li key={l.label}>
                           {l.href ? (
-                            <Link
+                            <NavAnchor
                               href={l.href}
+                              onClick={closeMenus}
                               aria-current={isActive(l.href) ? "page" : undefined}
                               className={cn(
                                 "block rounded-2xl px-4 py-3 text-[16px] font-bold",
@@ -296,7 +325,7 @@ export function Navbar() {
                               )}
                             >
                               {l.label}
-                            </Link>
+                            </NavAnchor>
                           ) : (
                             <span
                               aria-disabled="true"

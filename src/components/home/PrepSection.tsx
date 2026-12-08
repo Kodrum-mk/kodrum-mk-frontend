@@ -21,7 +21,7 @@ export async function PrepSection() {
   return (
     <section className="u-wrap pb-16 sm:pb-20">
       <SectionHeading
-        title="Припреми"
+        title="Предмети"
         intro="Во живо или онлајн подготовки за испит организирани по факултет и предмет, најавени неколку недели пред испитните рокови."
       />
 

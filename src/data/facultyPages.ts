@@ -95,4 +95,5 @@ export const MFS_PAGE: FacultyPage = {
   columns: 3,
 };
 
-export const FACULTY_PAGES = [FINKI_PAGE, FEIT_PAGE, MFS_PAGE];
+/** The live faculty landing pages. ФИНКИ's is archived (src/app/_archive); FINKI_PAGE stays for its subject list. */
+export const FACULTY_PAGES = [FEIT_PAGE, MFS_PAGE];

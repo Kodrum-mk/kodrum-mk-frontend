@@ -10,14 +10,16 @@ import { cn } from "@/utils/cn";
 
 type NavLink = { label: string; href: string | null; disabled?: boolean };
 
-const navLinks: NavLink[] = [
-  { label: "Почетна", href: "/" },
-  { label: "Часови за ФИНКИ", href: "/privatni-casovi-finki" },
-  { label: "Припреми", href: "/pripremi" },
-  { label: "Курсеви", href: null, disabled: true },
-  { label: "Промо пакети", href: "/promo-paketi" },
-  { label: "Контакт", href: "/kontakt" },
-];
+const home: NavLink = { label: "Почетна", href: "/" };
+const finki: NavLink = { label: "Часови за ФИНКИ", href: "/privatni-casovi-finki" };
+const prep: NavLink = { label: "Припреми", href: "/pripremi" };
+const courses: NavLink = { label: "Курсеви", href: null, disabled: true };
+const promo: NavLink = { label: "Промо пакети", href: "/promo-paketi" };
+const contact: NavLink = { label: "Контакт", href: "/kontakt" };
+
+// the mobile panel lists everything; the desktop pill groups the secondary links under "Понуда"
+const navLinks: NavLink[] = [home, finki, prep, courses, promo, contact];
+const offerLinks: NavLink[] = [prep, promo, courses];
 
 const linkBase = "rounded-full px-3 xl:px-4 py-2.5 text-[15px] font-bold transition";
 const linkIdle = "text-ink hover:bg-teal-lt/70 hover:text-teal-dk";
@@ -31,6 +33,18 @@ function SoonChip() {
   );
 }
 
+function DesktopLink({ l, active }: { l: NavLink; active: boolean }) {
+  return (
+    <Link
+      href={l.href!}
+      aria-current={active ? "page" : undefined}
+      className={cn(linkBase, "whitespace-nowrap", active ? linkActive : linkIdle)}
+    >
+      {l.label}
+    </Link>
+  );
+}
+
 /**
  * Floating white pill, sticky at the top. The header is transparent and `pointer-events-none`, so the
  * page backdrop shows around the pill and clicks pass through the gaps. Below `lg` the links live in a
@@ -39,25 +53,38 @@ function SoonChip() {
 export function Navbar() {
   const path = usePathname() ?? "/";
   const [open, setOpen] = useState(false);
+  const [offer, setOffer] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const offerBtn = useRef<HTMLButtonElement>(null);
   const panelId = useId();
-
-  useEffect(() => setOpen(false), [path]);
+  const offerId = useId();
 
   useEffect(() => {
-    if (!open) return;
+    setOpen(false);
+    setOffer(false);
+  }, [path]);
+
+  useEffect(() => {
+    if (!open && !offer) return;
     const onDown = (e: PointerEvent) => {
-      if (root.current && !root.current.contains(e.target as Node))
+      if (root.current && !root.current.contains(e.target as Node)) {
         setOpen(false);
+        setOffer(false);
+      }
     };
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (offer) offerBtn.current?.focus();
+      setOpen(false);
+      setOffer(false);
+    };
     document.addEventListener("pointerdown", onDown);
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("pointerdown", onDown);
       document.removeEventListener("keydown", onKey);
     };
-  }, [open]);
+  }, [open, offer]);
 
   const isActive = (href: string) =>
     href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`);
@@ -85,34 +112,71 @@ export function Navbar() {
           </Link>
 
           <div className="mr-auto hidden items-center gap-1 lg:flex">
-            {navLinks.map((l) =>
-              l.href ? (
-                <Link
-                  key={l.href}
-                  href={l.href}
-                  aria-current={isActive(l.href) ? "page" : undefined}
-                  className={cn(
-                    linkBase,
-                    "whitespace-nowrap",
-                    isActive(l.href) ? linkActive : linkIdle,
-                  )}
+            {[home, finki].map((l) => (
+              <DesktopLink key={l.href} l={l} active={isActive(l.href!)} />
+            ))}
+
+            <div className="relative">
+              <button
+                ref={offerBtn}
+                type="button"
+                aria-expanded={offer}
+                aria-controls={offerId}
+                onClick={() => setOffer((v) => !v)}
+                className={cn(
+                  linkBase,
+                  "inline-flex items-center gap-1.5 whitespace-nowrap",
+                  offerLinks.some((l) => l.href && isActive(l.href))
+                    ? linkActive
+                    : linkIdle,
+                )}
+              >
+                Понуда
+                <svg
+                  viewBox="0 0 24 24"
+                  className={cn("h-4 w-4 transition", offer && "rotate-180")}
+                  fill="none"
+                  aria-hidden
                 >
-                  {l.label}
-                </Link>
-              ) : (
-                <span
-                  key={l.label}
-                  aria-disabled="true"
-                  className={cn(
-                    linkBase,
-                    "inline-flex cursor-default items-center gap-2 text-muted",
-                  )}
+                  <path d="m6 9 6 6 6-6" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+              {offer && (
+                <ul
+                  id={offerId}
+                  className="absolute left-0 top-full z-10 mt-3 w-56 space-y-1 rounded-2xl border border-line bg-white p-2 shadow-[0_24px_60px_-20px_rgba(30,66,74,.45)]"
                 >
-                  {l.label}
-                  <SoonChip />
-                </span>
-              ),
-            )}
+                  {offerLinks.map((l) => (
+                    <li key={l.label}>
+                      {l.href ? (
+                        <Link
+                          href={l.href}
+                          aria-current={isActive(l.href) ? "page" : undefined}
+                          className={cn(
+                            "block rounded-xl px-4 py-2.5 text-[15px] font-bold",
+                            isActive(l.href)
+                              ? linkActive
+                              : "text-ink hover:bg-paper-2",
+                          )}
+                        >
+                          {l.label}
+                        </Link>
+                      ) : (
+                        <span
+                          aria-disabled="true"
+                          className="flex items-center gap-2 rounded-xl px-4 py-2.5 text-[15px] font-bold text-muted"
+                        >
+                          {l.label}
+                          <SoonChip />
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <DesktopLink l={contact} active={isActive(contact.href!)} />
           </div>
 
           <a

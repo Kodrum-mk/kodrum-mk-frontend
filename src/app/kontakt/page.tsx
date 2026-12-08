@@ -88,12 +88,12 @@ export default function KontaktPage() {
               Контакт
             </p>
             <h1 className="mt-3 text-balance text-[clamp(2.05rem,4.6vw,3.2rem)] font-extrabold leading-[1.08] tracking-[-.03em] text-ink">
-              Пиши ни или јави се — се договараме брзо
+              Пиши ни или јави се, се договараме брзо
             </h1>
             <p className="mt-4 max-w-xl text-[17.5px] leading-relaxed text-body">
               Имаш прашање или сакаш да договориш приватен час? Избери го
               каналот што најмногу ти одговара или испрати порака преку формата
-              — враќаме одговор во најкраток рок.
+              и ќе ти одговориме во најкраток рок.
             </p>
 
             <Card className="relative mt-7 overflow-hidden p-5 sm:p-6">

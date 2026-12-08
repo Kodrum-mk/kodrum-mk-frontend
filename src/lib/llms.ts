@@ -3,6 +3,11 @@ import { loadPromoPackages } from "@/data/promoPackagesApi";
 import type { PrepSession, PromoPackage } from "@/types";
 import { LLMS_BASE, LLMS_FULL_BASE } from "@/lib/llms-content";
 import { SITE_URL } from "@/lib/site";
+import { FINKI_FORMATS, FINKI_SUBJECTS } from "@/data/finkiSubjects";
+import { FEIT_PAGE, MFS_PAGE } from "@/data/facultyPages";
+import { ABOUT_MISSION } from "@/data/team";
+import { TUTOR_INTRO, TUTOR_STEPS } from "@/data/tutors";
+import { CPP_FAQ, HOME_FAQ, type FaqEntry } from "@/data/faq";
 
 /**
  * Builds /llms.txt and /llms-full.txt: the hand-written text (llms-content.ts) plus live sections from Strapi,
@@ -36,6 +41,68 @@ async function loadLive(): Promise<Live> {
   cache = { at: Date.now(), live };
   return live;
 }
+
+/**
+ * Text that comes from the site's own data modules, so llms.txt and llms-full.txt cannot drift from the pages.
+ * The placeholders ({{...}}) sit in llms-content.ts. No team names are published here.
+ */
+function finkiSubjectLinks() {
+  const plain = (t: string) => t.replace(/\s*\([^)]*\)/g, "");
+  return FINKI_SUBJECTS.map((s) => {
+    // the abbreviation only when it is one (СП, ООП, АПС), not a repeated short word
+    const label = /^[А-ЯЉЊЃЌЏЅЈ]{2,4}$/.test(s.short) ? `${s.name} (${s.short})` : s.name;
+    const about = [s.language, ...s.topics.slice(0, 3).map(plain)].filter(Boolean).join(", ");
+    return `- [${label}](${SITE_URL}/privatni-casovi-finki/${s.slug}): ${about}.`;
+  }).join("\n");
+}
+
+function facultiesSection() {
+  const block = (p: typeof FEIT_PAGE) =>
+    [
+      `### ${p.code} (${SITE_URL}${p.path})`,
+      p.intro,
+      `Предмети: ${p.subjects.map((x) => x.name).join(", ")}.`,
+    ].join("\n");
+  return [
+    "## 3. Приватни часови за ФЕИТ и МФС",
+    block(FEIT_PAGE),
+    block(MFS_PAGE),
+  ].join("\n\n");
+}
+
+function formatsSection() {
+  return [
+    "## 4. Формати на настава",
+    ...FINKI_FORMATS.map((f) => `- **${f.name}**: ${f.text}`),
+  ].join("\n");
+}
+
+function tutorSection() {
+  return [
+    `## 7. Стани тутор (${SITE_URL}/stani-tutor)`,
+    TUTOR_INTRO,
+    `Чекори: ${TUTOR_STEPS.map((t) => t.title).join(" → ")}. Пријавата е формулар на страницата (име, презиме, email, телефон, предмети и факултет).`,
+  ].join("\n");
+}
+
+function faqSection() {
+  const seen = new Set<string>();
+  const entries = [...HOME_FAQ, ...CPP_FAQ].filter(
+    (f: FaqEntry) => !seen.has(f.q) && seen.add(f.q),
+  );
+  return [
+    "## 8. Често поставувани прашања",
+    ...entries.map((f) =>
+      [`### ${f.q}`, f.a, ...(f.bullets ?? []).map((b) => `- ${b}`)].join("\n"),
+    ),
+  ].join("\n\n");
+}
+
+const fill = (text: string, values: Record<string, string>) =>
+  Object.entries(values).reduce(
+    (t, [key, value]) => t.replaceAll(`{{${key}}}`, value),
+    text,
+  );
 
 const domain = (text: string) => text.replaceAll("https://kodrum.mk", SITE_URL);
 
@@ -110,7 +177,10 @@ export async function buildLlms(): Promise<string> {
   const live = [prepSection(preps, "##"), promoSection(promos, "##", false)]
     .filter(Boolean)
     .join("\n\n");
-  return `${insertBefore(domain(LLMS_BASE), "## Клучни врски и страници", live)}\n\n${updated()}\n`;
+  const base = fill(domain(LLMS_BASE), {
+    FINKI_SUBJECT_LINKS: finkiSubjectLinks(),
+  });
+  return `${insertBefore(base, "## Клучни врски и страници", live)}\n\n${updated()}\n`;
 }
 
 export async function buildLlmsFull(): Promise<string> {
@@ -119,8 +189,13 @@ export async function buildLlmsFull(): Promise<string> {
     .filter(Boolean)
     .join("\n\n");
   const text = insertBefore(
-    domain(LLMS_FULL_BASE),
-    "---\n\n## 4. Како се закажува час?",
+    fill(domain(LLMS_FULL_BASE), {
+      FACULTIES: facultiesSection(),
+      FORMATS: formatsSection(),
+      TUTOR: tutorSection(),
+      FAQ: faqSection(),
+    }),
+    "---\n\n## 6. Како се закажува час?",
     live ? `${live}\n\n` : "",
   );
   return `${text}\n\n${updated()}\n`;

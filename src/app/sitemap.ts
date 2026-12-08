@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
 import { FINKI_SUBJECTS } from "@/data/finkiSubjects";
 import { FACULTY_PAGES } from "@/data/facultyPages";
+import lastmod from "@/data/lastmod.json";
 
 const STRAPI = `${process.env.STRAPI_URL ?? process.env.NEXT_PUBLIC_STRAPI_URL ?? "http://localhost:1337"}/api`;
 
@@ -21,6 +22,12 @@ async function lastUpdated(endpoint: string): Promise<Date | undefined> {
     return undefined;
   }
 }
+
+// Git date of the last change to each page's files (npm run lastmod); no entry means no <lastmod>.
+const modified = (path: string) => {
+  const value = (lastmod as Record<string, string>)[path || "/"];
+  return value ? new Date(value) : undefined;
+};
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [preps, promos] = await Promise.all([
@@ -68,6 +75,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return routes.map(({ path, ...rest }) => ({
     url: `${SITE_URL}${path}`,
+    lastModified: modified(path),
     ...rest,
   }));
 }

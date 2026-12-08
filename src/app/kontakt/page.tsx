@@ -14,7 +14,7 @@ import { ADDRESS, EMAIL, PHONE, SOCIALS } from "@/lib/site";
 export const metadata: Metadata = pageMeta({
   title: "Контакт и запишување во Скопје",
   description:
-    "Контактирај нè за прашања, пријавување или поддршка. Ние сме тука да помогнеме!",
+    "Контактирај го Кодрум за запишување на припреми и приватни часови. Viber/WhatsApp, е-пошта и социјални мрежи.",
   path: "/kontakt",
 });
 

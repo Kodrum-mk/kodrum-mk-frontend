@@ -109,14 +109,19 @@ export function Testimonials() {
           >
             <Arrow dir="left" className="h-5 w-5" />
           </button>
-          <div className="flex gap-2">
+          <div className="flex">
             {Array.from({ length: pairCount }).map((_, i) => (
               <button
                 key={i}
                 onClick={() => setCurrentIndex(i * 2)}
                 aria-label={`Оди на искуства ${i + 1}`}
-                className={`h-2.5 rounded-full transition-all ${Math.floor(currentIndex / 2) === i ? "w-7 bg-teal" : "w-2.5 bg-line hover:bg-muted/50"}`}
-              />
+                className="group grid h-6 min-w-6 place-items-center"
+              >
+                <span
+                  aria-hidden
+                  className={`block h-2.5 rounded-full transition-all ${Math.floor(currentIndex / 2) === i ? "w-7 bg-teal" : "w-2.5 bg-line group-hover:bg-muted/50"}`}
+                />
+              </button>
             ))}
           </div>
           <button

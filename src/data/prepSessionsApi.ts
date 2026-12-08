@@ -402,13 +402,8 @@ export async function fetchPrepSessionsFromStrapi(
   }
 
   const payload = (await response.json()) as unknown;
-  const sessions = normalizeActivePrepSession(payload);
-
-  if (sessions.length === 0) {
-    throw new Error("Strapi returned no subjects for active prep session");
-  }
-
-  return sessions;
+  // An empty list is normal between exam periods; callers show a "no preps yet" state.
+  return normalizeActivePrepSession(payload);
 }
 
 // fetch rejects with a DOMException rather than an Error, so match on the name
@@ -436,7 +431,7 @@ export async function loadPrepSessions(
     return {
       sessions: [],
       source: "fallback",
-      errorMessage: "System is in mock mode and data has not been loaded.",
+      errorMessage: "Припремите моментално не се вчитуваат (тест режим).",
     };
   }
 

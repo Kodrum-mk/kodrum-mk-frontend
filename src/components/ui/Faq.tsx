@@ -66,7 +66,7 @@ export default function Faq({
               key={f.q}
               className="group rounded-2xl border-2 border-line bg-white open:border-teal/40"
             >
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-5 py-4 text-[17px] font-extrabold text-ink outline-none focus-visible:ring-4 focus-visible:ring-teal/20 [&::-webkit-details-marker]:hidden">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-5 py-4 text-[17px] font-extrabold text-ink outline-none focus-visible:ring-4 focus-visible:ring-teal-dk focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden">
                 {f.q}
                 <span
                   aria-hidden

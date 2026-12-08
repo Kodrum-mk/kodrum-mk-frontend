@@ -8,23 +8,30 @@ type ContactPayload = {
   email?: string;
   subject?: string;
   message?: string;
+  consent?: boolean;
+  website?: string; // honeypot: real visitors never see or fill it
 };
+
+const MAX = { name: 80, email: 120, subject: 150, message: 2000 };
+
+function isValidEmail(email: string) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
 
 export async function POST(request: Request) {
   const ip = request.headers.get("x-forwarded-for") || "unknown";
   if (!rateLimit(ip)) {
-    return NextResponse.json({ error: "Too many requests. Please try again later." }, { status: 429 });
+    return NextResponse.json(
+      { error: "Премногу барања. Обидете се повторно подоцна." },
+      { status: 429 },
+    );
   }
 
   try {
-    if (!notifyConfigured()) {
-      return NextResponse.json(
-        { error: "Notifications are not configured." },
-        { status: 500 },
-      );
-    }
-
     const body = (await request.json()) as ContactPayload;
+
+    // Bots fill every field: pretend it worked, send nothing.
+    if (getString(body.website)) return NextResponse.json({ ok: true });
 
     const firstName = getString(body.firstName);
     const lastName = getString(body.lastName);
@@ -32,10 +39,26 @@ export async function POST(request: Request) {
     const subject = getString(body.subject);
     const message = getString(body.message);
 
-    if (!firstName || !lastName || !email || !message) {
+    if (!firstName || !lastName || !email || !message || body.consent !== true) {
+      return NextResponse.json({ error: "Недостасуваат задолжителни полиња." }, { status: 400 });
+    }
+    if (!isValidEmail(email)) {
+      return NextResponse.json({ error: "Внесете валидна е-пошта." }, { status: 400 });
+    }
+    if (
+      firstName.length > MAX.name ||
+      lastName.length > MAX.name ||
+      email.length > MAX.email ||
+      subject.length > MAX.subject ||
+      message.length > MAX.message
+    ) {
+      return NextResponse.json({ error: "Некое поле е предолго." }, { status: 400 });
+    }
+
+    if (!notifyConfigured()) {
       return NextResponse.json(
-        { error: "Missing required fields." },
-        { status: 400 },
+        { error: "Пораката моментално не може да се испрати. Јавете ни се или пишете ни на Viber." },
+        { status: 500 },
       );
     }
 
@@ -48,13 +71,10 @@ export async function POST(request: Request) {
     ].join("\n");
 
     if (!(await notify(text))) {
-      return NextResponse.json({ error: "Failed to send." }, { status: 502 });
+      return NextResponse.json({ error: "Неуспешно испраќање. Обидете се подоцна." }, { status: 502 });
     }
     return NextResponse.json({ ok: true });
   } catch {
-    return NextResponse.json(
-      { error: "An error occurred while sending." },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: "Се случи грешка при испраќање." }, { status: 500 });
   }
 }

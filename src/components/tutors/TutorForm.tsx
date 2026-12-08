@@ -93,7 +93,7 @@ export function TutorForm() {
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="tutor-email" className={labelCls}>Email *</label>
+            <label htmlFor="tutor-email" className={labelCls}>Е-пошта *</label>
             <input id="tutor-email" name="email" type="email" required autoComplete="email" maxLength={120}
               value={form.email} onChange={(e) => set("email", e.target.value)} placeholder="ime@email.com" className={inputCls} />
           </div>
@@ -149,7 +149,7 @@ export function TutorForm() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full rounded-xl bg-teal px-6 py-4 text-[16px] font-black tracking-wide text-white shadow-[0_4px_0_var(--color-teal-dk)] outline-none transition hover:translate-y-0.5 hover:shadow-[0_2px_0_var(--color-teal-dk)] focus-visible:ring-4 focus-visible:ring-teal/30 disabled:cursor-not-allowed disabled:opacity-70"
+          className="w-full rounded-xl bg-teal px-6 py-4 text-[16px] font-black tracking-wide text-white shadow-[0_4px_0_var(--color-teal-dk)] outline-none transition hover:translate-y-0.5 hover:shadow-[0_2px_0_var(--color-teal-dk)] focus-visible:ring-4 focus-visible:ring-teal-dk focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70"
         >
           {isSubmitting ? "Се испраќа..." : "Испрати пријава"}
         </button>

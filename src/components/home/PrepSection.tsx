@@ -22,7 +22,7 @@ export async function PrepSection() {
     <section className="u-wrap pb-16 sm:pb-20">
       <SectionHeading
         title="Припреми"
-        intro="Во живо или online подготовки за испит организирани по факултет и предмет, најавени неколку недели пред испитните рокови."
+        intro="Во живо или онлајн подготовки за испит организирани по факултет и предмет, најавени неколку недели пред испитните рокови."
       />
 
       <div className="grid items-start gap-6 lg:grid-cols-[45%_55%] lg:gap-8">

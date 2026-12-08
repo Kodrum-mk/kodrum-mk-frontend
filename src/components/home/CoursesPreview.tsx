@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { useState } from "react";
 import Button from "@/components/ui/Button";
 import SectionHeading from "@/components/ui/SectionHeading";
 
@@ -58,7 +58,6 @@ const facultyData: FacultyCard[] = [
 ];
 
 const ACCENTS = ["bg-teal", "bg-yellow", "bg-ink", "bg-teal-dk"];
-const duplicated = [...facultyData, ...facultyData, ...facultyData];
 
 function FacultyCardView({
   faculty,
@@ -95,7 +94,7 @@ function FacultyCardView({
 }
 
 export function CoursesPreview() {
-  const reduceMotion = useReducedMotion();
+  const [paused, setPaused] = useState(false);
 
   return (
     <section className="relative overflow-hidden pb-16 pt-4 sm:pb-20">
@@ -103,58 +102,39 @@ export function CoursesPreview() {
         <SectionHeading
           kicker="Наскоро"
           title="Курсеви"
-          intro="Истражувајте ги нашите курсеви по факултет и погледнете кои предмети се моментално достапни за подготовка."
+          intro="Подготвуваме онлајн курсеви по факултет, за предметите подолу."
         />
-        <div className="-mt-2 mb-10 flex justify-center">
+        <div className="-mt-2 mb-10 flex flex-wrap justify-center gap-3">
           <Button variant="teal" size="lg" disabled>
             Види ги сите
+          </Button>
+          <Button
+            variant="outline"
+            size="lg"
+            aria-pressed={paused}
+            onClick={() => setPaused((p) => !p)}
+            className="motion-reduce:hidden"
+          >
+            {paused ? "Продолжи го движењето" : "Запри го движењето"}
           </Button>
         </div>
       </div>
 
-      {reduceMotion ? (
-        // reduced motion: a plain, swipeable row instead of the endless marquee
-        <ul className="flex snap-x gap-5 overflow-x-auto px-4 pb-4">
-          {facultyData.map((faculty, i) => (
-            <li
-              key={faculty.id}
-              className="w-[300px] shrink-0 snap-start md:w-[360px]"
-            >
-              <FacultyCardView
-                faculty={faculty}
-                accent={ACCENTS[i % ACCENTS.length]}
-              />
-            </li>
+      {/* CSS marquee (globals.css): pauses on hover, keyboard focus, the button above, and stops for reduced motion,
+          where the row becomes swipeable instead. Only the first copy is read by screen readers. */}
+      <div className="marquee-wrap relative w-full overflow-hidden motion-reduce:overflow-x-auto">
+        <div className={`marquee flex w-max${paused ? " is-paused" : ""}`}>
+          {[0, 1, 2].map((copy) => (
+            <ul key={copy} className="flex" aria-hidden={copy > 0 || undefined}>
+              {facultyData.map((faculty, i) => (
+                <li key={faculty.id} className="w-[320px] shrink-0 pr-5 md:w-[380px]">
+                  <FacultyCardView faculty={faculty} accent={ACCENTS[i % ACCENTS.length]} />
+                </li>
+              ))}
+            </ul>
           ))}
-        </ul>
-      ) : (
-        <div className="relative w-full overflow-hidden">
-          {/* each card carries its own right padding, so one third of the track is exactly one loop */}
-          <motion.div
-            className="flex w-max"
-            animate={{ x: ["0%", "-33.3333%"] }}
-            transition={{
-              repeat: Infinity,
-              repeatType: "loop",
-              duration: 60,
-              ease: "linear",
-            }}
-            aria-hidden="true"
-          >
-            {duplicated.map((faculty, index) => (
-              <div
-                key={`${faculty.id}-${index}`}
-                className="w-[320px] shrink-0 pr-5 md:w-[380px]"
-              >
-                <FacultyCardView
-                  faculty={faculty}
-                  accent={ACCENTS[index % ACCENTS.length]}
-                />
-              </div>
-            ))}
-          </motion.div>
         </div>
-      )}
+      </div>
     </section>
   );
 }

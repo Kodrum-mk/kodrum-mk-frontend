@@ -54,6 +54,12 @@
     overflow-x: clip;
   }
 
+  /* Visible keyboard focus everywhere a component sets no ring of its own (teal-dk on white is about 6:1). */
+  :focus-visible {
+    outline: 3px solid var(--color-teal-dk);
+    outline-offset: 2px;
+  }
+
   body {
     background-color: var(--color-paper);
     color: var(--color-body);
@@ -132,7 +138,21 @@
   animation: step-in 0.35s cubic-bezier(0.2, 0.7, 0.3, 1) both;
 }
 
-/* Marquee on the home page (framer-motion drives it; this only disables it for reduced motion). */
+/* Marquee on the home page (CoursesPreview): three copies of the row, so one third is exactly one loop. */
+@keyframes marquee {
+  to {
+    transform: translateX(-33.3333%);
+  }
+}
+.marquee {
+  animation: marquee 60s linear infinite;
+}
+.marquee.is-paused,
+.marquee-wrap:hover .marquee,
+.marquee-wrap:focus-within .marquee {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -143,6 +163,9 @@
   }
   .reveal {
     opacity: 1 !important;
+  }
+  .marquee {
+    animation: none !important;
   }
 }
 

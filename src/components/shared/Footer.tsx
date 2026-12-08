@@ -19,7 +19,7 @@ const navLinks = [
 
 const supportLinks = [
   { label: "ЧПП", href: "/cpp" },
-  { label: "Help Center", href: "/help" },
+  { label: "Помош", href: "/help" },
   { label: "Политика за приватност", href: "/privatnost" },
   { label: "Услови за користење", href: "/uslovi" },
 ];

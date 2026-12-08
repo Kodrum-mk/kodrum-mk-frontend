@@ -28,7 +28,7 @@ const contactInfo: {
     ? [
         {
           icon: "email" as const,
-          label: "Email",
+          label: "Е-пошта",
           value: EMAIL,
           href: `mailto:${EMAIL}`,
         },
@@ -55,7 +55,7 @@ export default function KontaktPage() {
               as="h1"
               align="left"
               title="Контакт"
-              intro="Имате прашање или сакате да се пријавите за курс? Контактирајте нè директно и ние ќе ви одговориме во најкраток рок."
+              intro="Имате прашање или сакате да закажете час или припрема? Контактирајте нè директно и ние ќе ви одговориме во најкраток рок."
               className="mb-8 max-w-xl"
             />
 

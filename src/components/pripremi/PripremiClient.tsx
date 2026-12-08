@@ -15,6 +15,7 @@ import {
 import type { FormEvent } from "react";
 import { useEffect, useMemo, useState } from "react";
 import { PrepPrice } from "./PrepPrice";
+import { NoPreps } from "@/components/shared/NoPreps";
 
 const referralSourceOptions: { value: ReferralSource; label: string }[] = [
   { value: "social", label: "Содржина на социјални мрежи" },
@@ -770,6 +771,8 @@ export function PripremiClient() {
                 <SessionCardSkeleton key={index} />
               ))}
             </div>
+          ) : sessions.length === 0 && !errorMessage ? (
+            <NoPreps className="mx-auto max-w-2xl text-center" />
           ) : filtered.length === 0 ? (
             <p className="py-12 text-center text-[17px] font-semibold text-muted">
               Нема пронајдени припреми.
@@ -1296,7 +1299,7 @@ export function PripremiClient() {
                   htmlFor="signup-discord"
                   className="mb-1.5 block text-[15px] font-bold text-ink"
                 >
-                  Discord username *
+                  Discord корисничко име *
                 </label>
                 <input
                   id="signup-discord"
@@ -1426,7 +1429,7 @@ export function PripremiClient() {
               <button
                 type="submit"
                 disabled={isSignupSubmitting}
-                className="w-full rounded-xl bg-teal px-6 py-4 text-[16px] font-black tracking-wide text-white shadow-[0_4px_0_var(--color-teal-dk)] outline-none transition hover:translate-y-0.5 hover:shadow-[0_2px_0_var(--color-teal-dk)] focus-visible:ring-4 focus-visible:ring-teal/30 disabled:opacity-70"
+                className="w-full rounded-xl bg-teal px-6 py-4 text-[16px] font-black tracking-wide text-white shadow-[0_4px_0_var(--color-teal-dk)] outline-none transition hover:translate-y-0.5 hover:shadow-[0_2px_0_var(--color-teal-dk)] focus-visible:ring-4 focus-visible:ring-teal-dk focus-visible:ring-offset-2 disabled:opacity-70"
               >
                 {isSignupSubmitting ? "Се зачувува..." : "Испрати пријава"}
               </button>

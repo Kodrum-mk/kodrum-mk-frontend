@@ -52,6 +52,9 @@ const testimonials: Testimonial[] = [
 
 export function Testimonials() {
   const [currentIndex, setCurrentIndex] = useState(0);
+  // auto-advance stops when the visitor pauses it, hovers or focuses the carousel, or prefers reduced motion (WCAG 2.2.2)
+  const [paused, setPaused] = useState(false);
+  const [holding, setHolding] = useState(false);
   const pairCount = Math.ceil(testimonials.length / 2);
 
   const next = useCallback(
@@ -63,9 +66,11 @@ export function Testimonials() {
     setCurrentIndex((p) => (p - 2 + testimonials.length) % testimonials.length);
 
   useEffect(() => {
+    if (paused || holding) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const id = setInterval(next, 6000);
     return () => clearInterval(id);
-  }, [next]);
+  }, [next, paused, holding]);
 
   const first = testimonials[currentIndex];
   const second = testimonials[(currentIndex + 1) % testimonials.length];
@@ -74,7 +79,15 @@ export function Testimonials() {
     <div>
       <SectionHeading title="Што кажуваат студентите" />
 
-      <div className="mx-auto max-w-5xl">
+      <div
+        className="mx-auto max-w-5xl"
+        onMouseEnter={() => setHolding(true)}
+        onMouseLeave={() => setHolding(false)}
+        onFocus={() => setHolding(true)}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) setHolding(false);
+        }}
+      >
         <div className="grid gap-5 md:grid-cols-2">
           {[first, second].map((t) => (
             <figure
@@ -130,6 +143,16 @@ export function Testimonials() {
             className="grid h-11 w-11 place-items-center rounded-full border border-line bg-white text-ink transition hover:border-teal hover:bg-teal hover:text-white"
           >
             <Arrow className="h-5 w-5" />
+          </button>
+          <button
+            onClick={() => setPaused((p) => !p)}
+            aria-pressed={paused}
+            aria-label={paused ? "Пушти автоматско менување" : "Запри автоматско менување"}
+            className="grid h-11 w-11 place-items-center rounded-full border border-line bg-white text-ink transition hover:border-teal hover:bg-teal hover:text-white motion-reduce:hidden"
+          >
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden>
+              {paused ? <path d="M8 5v14l11-7z" /> : <path d="M7 5h4v14H7zM13 5h4v14h-4z" />}
+            </svg>
           </button>
         </div>
       </div>

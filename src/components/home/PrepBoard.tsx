@@ -1,4 +1,5 @@
 import type { PrepSession } from "@/types";
+import { NoPreps } from "@/components/shared/NoPreps";
 
 /** The "Следни припреми" board: an icon header and one row per session (title, faculty chip, start date). */
 export function PrepBoard({
@@ -30,6 +31,9 @@ export function PrepBoard({
         </span>
         <h3 className="text-[22px] font-extrabold text-ink">{title}</h3>
       </div>
+      {sessions.length === 0 ? (
+        <NoPreps />
+      ) : (
       <ul className="space-y-3">
         {sessions.map((prep) => (
           <li
@@ -50,6 +54,7 @@ export function PrepBoard({
           </li>
         ))}
       </ul>
+      )}
     </div>
   );
 }

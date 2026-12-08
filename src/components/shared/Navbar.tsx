@@ -12,6 +12,7 @@ type NavLink = { label: string; href: string | null; disabled?: boolean };
 
 const navLinks: NavLink[] = [
   { label: "Почетна", href: "/" },
+  { label: "Часови за ФИНКИ", href: "/privatni-casovi-finki" },
   { label: "Припреми", href: "/pripremi" },
   { label: "Курсеви", href: null, disabled: true },
   { label: "Промо пакети", href: "/promo-paketi" },

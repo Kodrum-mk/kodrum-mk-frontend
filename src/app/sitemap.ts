@@ -33,7 +33,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified?: Date;
   }[] = [
     { path: "", priority: 1.0, changeFrequency: "daily" },
-    // { path: "/privatni-casovi-finki", priority: 1.0, changeFrequency: "daily" },
+    { path: "/privatni-casovi-finki", priority: 0.9, changeFrequency: "weekly" },
     {
       path: "/pripremi",
       priority: 0.9,

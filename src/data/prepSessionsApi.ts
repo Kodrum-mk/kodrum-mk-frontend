@@ -365,6 +365,13 @@ export function getPrepDataSourcePreference(): "strapi" | "mock" {
   return PREP_SOURCE === "mock" ? "mock" : "strapi";
 }
 
+// The browser always asks Strapi afresh (seat counts); on the server the answer is cached for 60 s so the
+// pages built from it can be served from the CDN instead of being rendered on every request.
+const STRAPI_FRESHNESS: RequestInit =
+  typeof window === "undefined"
+    ? { next: { revalidate: 60 } }
+    : { cache: "no-store" };
+
 export async function fetchPrepSessionsFromStrapi(
   signal?: AbortSignal,
 ): Promise<PrepSession[]> {
@@ -374,7 +381,7 @@ export async function fetchPrepSessionsFromStrapi(
   try {
     response = await fetch(url, {
       method: "GET",
-      cache: "no-store",
+      ...STRAPI_FRESHNESS,
       signal,
     });
   } catch (error) {

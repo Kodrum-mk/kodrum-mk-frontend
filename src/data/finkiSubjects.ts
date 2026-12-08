@@ -77,7 +77,7 @@ export const FINKI_SUBJECTS: FinkiSubject[] = [
   },
   {
     slug: "kalkulus",
-    name: "Калкулус 1 и 2 / Математичка анализа",
+    name: "Калкулус 1 и 2",
     short: "Калкулус",
     topics: [
       "низи",

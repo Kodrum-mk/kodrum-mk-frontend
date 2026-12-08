@@ -32,6 +32,7 @@ const navItems: NavItem[] = [
       { label: "Курсеви", href: null, disabled: true },
     ],
   },
+  { label: "За нас", href: "/za-nas" },
   { label: "Контакт", href: "/kontakt" },
 ];
 

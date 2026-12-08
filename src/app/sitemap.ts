@@ -58,6 +58,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: promos,
     },
     { path: "/kontakt", priority: 0.8, changeFrequency: "weekly" },
+    { path: "/za-nas", priority: 0.6, changeFrequency: "monthly" },
     { path: "/cpp", priority: 0.7, changeFrequency: "monthly" },
     { path: "/help", priority: 0.6, changeFrequency: "monthly" },
     { path: "/privatnost", priority: 0.3, changeFrequency: "yearly" },

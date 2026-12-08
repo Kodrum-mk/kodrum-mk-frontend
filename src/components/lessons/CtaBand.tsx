@@ -5,13 +5,21 @@ import Reveal from "@/components/ui/Reveal";
 import ContactButtons from "@/components/contact/ContactButtons";
 
 /** Closing call to action: yellow card with the contact buttons. `topic` goes into the prefilled message. */
-export function CtaBand({ topic, code }: { topic: string; code: string }) {
+export function CtaBand({
+  topic,
+  code,
+  title,
+}: {
+  topic: string;
+  code?: string;
+  title?: string;
+}) {
   return (
     <section className="u-wrap pb-20">
       <Reveal>
         <Card tone="yellow" className="p-6 text-center sm:p-10">
           <h2 className="text-[clamp(1.6rem,3.6vw,2.4rem)] font-extrabold tracking-[-.02em] text-ink">
-            Договори час за {code}
+            {title ?? `Договори час за ${code}`}
           </h2>
           <p className="mx-auto mt-2 max-w-xl text-[17px] leading-relaxed text-body">
             Јавете ни се или пишете ни, ќе ви одговориме на македонски.

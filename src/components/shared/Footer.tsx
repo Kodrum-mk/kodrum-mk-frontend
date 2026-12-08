@@ -12,6 +12,7 @@ const navLinks = [
   { label: "Часови за МФС", href: "/privatni-casovi-mfs" },
   { label: "Припреми", href: "/pripremi" },
   { label: "Промо пакети", href: "/promo-paketi" },
+  { label: "За нас", href: "/za-nas" },
   { label: "Контакт", href: "/kontakt" },
 ];
 

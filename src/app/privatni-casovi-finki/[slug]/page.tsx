@@ -43,7 +43,8 @@ export async function generateMetadata({
   const s = find((await params).slug);
   if (!s) return {};
   return pageMeta({
-    title: `Приватни часови: ${s.name}`,
+    // Long names (ООП, АПС) would push the full title past ~60 characters; the H1 keeps the full name.
+    title: `Приватни часови: ${s.name.length > 30 ? s.short : s.name}`,
     description: clip(
       `Приватни часови по ${s.name} за студенти на ФИНКИ: ${s.topics
         .slice(0, 3)

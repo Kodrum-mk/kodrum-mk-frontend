@@ -8,6 +8,8 @@ import { ADDRESS, EMAIL, PHONE, SOCIALS } from "@/lib/site";
 const navLinks = [
   { label: "Почетна", href: "/" },
   { label: "Часови за ФИНКИ", href: "/privatni-casovi-finki" },
+  { label: "Часови за ФЕИТ", href: "/privatni-casovi-feit" },
+  { label: "Часови за МФС", href: "/privatni-casovi-mfs" },
   { label: "Припреми", href: "/pripremi" },
   { label: "Промо пакети", href: "/promo-paketi" },
   { label: "Контакт", href: "/kontakt" },

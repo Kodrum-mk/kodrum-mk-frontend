@@ -103,3 +103,11 @@ export const FINKI_FAQ: FaqEntry[] = [
   CPP.payment,
   CPP.conditions,
 ];
+
+/** FAQ for the faculty landing pages that have no faculty-specific question. */
+export const FACULTY_FAQ: FaqEntry[] = [
+  CPP.online,
+  CPP.location,
+  CPP.payment,
+  CPP.conditions,
+];

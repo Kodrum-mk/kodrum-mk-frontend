@@ -9,13 +9,29 @@ import { DISCORD_URL, JUNIOR_URL } from "@/lib/site";
 import { cn } from "@/utils/cn";
 
 type NavLink = { label: string; href: string | null; disabled?: boolean };
+type NavGroup = { label: string; children: NavLink[] };
+type NavItem = NavLink | NavGroup;
 
-const navLinks: NavLink[] = [
-  { label: "Почетна", href: "/" },
-  { label: "Часови за ФИНКИ", href: "/privatni-casovi-finki" },
-  { label: "Припреми", href: "/pripremi" },
-  { label: "Курсеви", href: null, disabled: true },
-  { label: "Промо пакети", href: "/promo-paketi" },
+const isGroup = (i: NavItem): i is NavGroup => "children" in i;
+
+// Desktop shows two dropdowns and one link; the mobile panel lists the same items, grouped. Home is the logo.
+const navItems: NavItem[] = [
+  {
+    label: "Приватни часови",
+    children: [
+      { label: "ФИНКИ", href: "/privatni-casovi-finki" },
+      { label: "ФЕИТ", href: "/privatni-casovi-feit" },
+      { label: "МФС", href: "/privatni-casovi-mfs" },
+    ],
+  },
+  {
+    label: "Понуда",
+    children: [
+      { label: "Припреми", href: "/pripremi" },
+      { label: "Промо пакети", href: "/promo-paketi" },
+      { label: "Курсеви", href: null, disabled: true },
+    ],
+  },
   { label: "Контакт", href: "/kontakt" },
 ];
 
@@ -39,28 +55,44 @@ function SoonChip() {
 export function Navbar() {
   const path = usePathname() ?? "/";
   const [open, setOpen] = useState(false);
+  // label of the open desktop dropdown, if any; only one is open at a time
+  const [menu, setMenu] = useState<string | null>(null);
   const root = useRef<HTMLDivElement>(null);
+  const menuBtns = useRef<Record<string, HTMLButtonElement | null>>({});
   const panelId = useId();
-
-  useEffect(() => setOpen(false), [path]);
+  const menuId = useId();
 
   useEffect(() => {
-    if (!open) return;
+    setOpen(false);
+    setMenu(null);
+  }, [path]);
+
+  useEffect(() => {
+    if (!open && !menu) return;
     const onDown = (e: PointerEvent) => {
-      if (root.current && !root.current.contains(e.target as Node))
+      if (root.current && !root.current.contains(e.target as Node)) {
         setOpen(false);
+        setMenu(null);
+      }
     };
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (menu) menuBtns.current[menu]?.focus();
+      setOpen(false);
+      setMenu(null);
+    };
     document.addEventListener("pointerdown", onDown);
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("pointerdown", onDown);
       document.removeEventListener("keydown", onKey);
     };
-  }, [open]);
+  }, [open, menu]);
 
   const isActive = (href: string) =>
     href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`);
+  const groupActive = (g: NavGroup) =>
+    g.children.some((l) => l.href && isActive(l.href));
 
   return (
     <header className="site-header pointer-events-none sticky top-0 z-50 px-3 pt-3 sm:px-4 sm:pt-4">
@@ -85,32 +117,85 @@ export function Navbar() {
           </Link>
 
           <div className="mr-auto hidden items-center gap-1 lg:flex">
-            {navLinks.map((l) =>
-              l.href ? (
+            {navItems.map((item, idx) =>
+              isGroup(item) ? (
+                <div key={item.label} className="relative">
+                  <button
+                    ref={(el) => {
+                      menuBtns.current[item.label] = el;
+                    }}
+                    type="button"
+                    aria-expanded={menu === item.label}
+                    aria-controls={`${menuId}-${idx}`}
+                    onClick={() =>
+                      setMenu((m) => (m === item.label ? null : item.label))
+                    }
+                    className={cn(
+                      linkBase,
+                      "inline-flex items-center gap-1.5 whitespace-nowrap",
+                      groupActive(item) ? linkActive : linkIdle,
+                    )}
+                  >
+                    {item.label}
+                    <svg
+                      viewBox="0 0 24 24"
+                      className={cn(
+                        "h-4 w-4 transition",
+                        menu === item.label && "rotate-180",
+                      )}
+                      fill="none"
+                      aria-hidden
+                    >
+                      <path d="m6 9 6 6 6-6" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </button>
+                  {menu === item.label && (
+                    <ul
+                      id={`${menuId}-${idx}`}
+                      className="absolute left-0 top-full z-10 mt-3 w-56 space-y-1 rounded-2xl border border-line bg-white p-2 shadow-[0_24px_60px_-20px_rgba(30,66,74,.45)]"
+                    >
+                      {item.children.map((l) => (
+                        <li key={l.label}>
+                          {l.href ? (
+                            <Link
+                              href={l.href}
+                              aria-current={isActive(l.href) ? "page" : undefined}
+                              className={cn(
+                                "block rounded-xl px-4 py-2.5 text-[15px] font-bold",
+                                isActive(l.href)
+                                  ? linkActive
+                                  : "text-ink hover:bg-paper-2",
+                              )}
+                            >
+                              {l.label}
+                            </Link>
+                          ) : (
+                            <span
+                              aria-disabled="true"
+                              className="flex items-center gap-2 rounded-xl px-4 py-2.5 text-[15px] font-bold text-muted"
+                            >
+                              {l.label}
+                              <SoonChip />
+                            </span>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              ) : (
                 <Link
-                  key={l.href}
-                  href={l.href}
-                  aria-current={isActive(l.href) ? "page" : undefined}
+                  key={item.label}
+                  href={item.href!}
+                  aria-current={isActive(item.href!) ? "page" : undefined}
                   className={cn(
                     linkBase,
                     "whitespace-nowrap",
-                    isActive(l.href) ? linkActive : linkIdle,
+                    isActive(item.href!) ? linkActive : linkIdle,
                   )}
                 >
-                  {l.label}
+                  {item.label}
                 </Link>
-              ) : (
-                <span
-                  key={l.label}
-                  aria-disabled="true"
-                  className={cn(
-                    linkBase,
-                    "inline-flex cursor-default items-center gap-2 text-muted",
-                  )}
-                >
-                  {l.label}
-                  <SoonChip />
-                </span>
               ),
             )}
           </div>
@@ -177,32 +262,46 @@ export function Navbar() {
             className="pointer-events-auto absolute inset-x-0 top-full mt-2 origin-top rounded-3xl border border-line bg-white p-2 shadow-[0_24px_60px_-20px_rgba(30,66,74,.45)] lg:hidden"
           >
             <ul className="space-y-1">
-              {navLinks.map((l) => (
-                <li key={l.label}>
-                  {l.href ? (
-                    <Link
-                      href={l.href}
-                      aria-current={isActive(l.href) ? "page" : undefined}
-                      className={cn(
-                        "block rounded-2xl px-4 py-3 text-[16px] font-bold",
-                        isActive(l.href)
-                          ? linkActive
-                          : "text-ink hover:bg-paper-2",
-                      )}
-                    >
-                      {l.label}
-                    </Link>
-                  ) : (
-                    <span
-                      aria-disabled="true"
-                      className="flex items-center gap-2 rounded-2xl px-4 py-3 text-[16px] font-bold text-muted"
-                    >
-                      {l.label}
-                      <SoonChip />
-                    </span>
-                  )}
-                </li>
-              ))}
+              {navItems.map((item) => {
+                const links = isGroup(item) ? item.children : [item];
+                return (
+                  <li key={item.label}>
+                    {isGroup(item) && (
+                      <p className="px-4 pb-1 pt-3 text-[12px] font-black uppercase tracking-[.16em] text-muted">
+                        {item.label}
+                      </p>
+                    )}
+                    <ul className="space-y-1">
+                      {links.map((l) => (
+                        <li key={l.label}>
+                          {l.href ? (
+                            <Link
+                              href={l.href}
+                              aria-current={isActive(l.href) ? "page" : undefined}
+                              className={cn(
+                                "block rounded-2xl px-4 py-3 text-[16px] font-bold",
+                                isActive(l.href)
+                                  ? linkActive
+                                  : "text-ink hover:bg-paper-2",
+                              )}
+                            >
+                              {l.label}
+                            </Link>
+                          ) : (
+                            <span
+                              aria-disabled="true"
+                              className="flex items-center gap-2 rounded-2xl px-4 py-3 text-[16px] font-bold text-muted"
+                            >
+                              {l.label}
+                              <SoonChip />
+                            </span>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                );
+              })}
               <li className="sm:hidden">
                 <a
                   href={JUNIOR_URL}

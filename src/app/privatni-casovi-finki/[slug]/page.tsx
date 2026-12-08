@@ -14,9 +14,9 @@ import Card from "@/components/ui/Card";
 import CheckTile from "@/components/ui/CheckTile";
 import Reveal from "@/components/ui/Reveal";
 import { PrepBoard } from "@/components/home/PrepBoard";
-import { FormatCards } from "@/components/finki/FormatCards";
-import { Steps } from "@/components/finki/Steps";
-import { CtaBand } from "@/components/finki/CtaBand";
+import { FormatCards } from "@/components/lessons/FormatCards";
+import { Steps } from "@/components/lessons/Steps";
+import { CtaBand } from "@/components/lessons/CtaBand";
 
 export const revalidate = 60;
 
@@ -211,7 +211,7 @@ export default async function FinkiSubjectPage({
         </ul>
       </section>
 
-      <CtaBand topic={`Приватни часови: ${s.name}`} />
+      <CtaBand topic={`Приватни часови: ${s.name}`} code="ФИНКИ" />
     </>
   );
 }

@@ -320,7 +320,7 @@ function mapSubjectToPrepSession(
     endDateIso,
     startDate: startDateIso
       ? formatMacedonianDate(startDateIso)
-      : "Непознат датум",
+      : "Наскоро",
     dateBlocks: usesBlocks ? dateBlocks : undefined,
     datesLabel: usesBlocks
       ? dateBlocks.map((block) => block.label).join(", ")

@@ -3,6 +3,54 @@ import { rateLimit } from "@/utils/rateLimit";
 
 const STRAPI_BASE_URL = `${process.env.STRAPI_URL ?? process.env.NEXT_PUBLIC_STRAPI_URL ?? "http://localhost:1337"}/api`;
 
+// Applications go to KSIS (Kodrum Student Information System). Strapi is only the fallback when KSIS is down;
+// KSIS copies those from Strapi on its next sync.
+const KSIS_SUBMIT_URL = `${(process.env.KSIS_URL ?? "https://ksis.kodrum.dev").replace(/\/+$/, "")}/api/exam-preparations/applications/submit`;
+// KSIS mails the applicant before answering, so give it time: a timeout here would also save the sign-up in Strapi.
+const KSIS_TIMEOUT_MS = 20_000;
+
+export const maxDuration = 30;
+
+type SubmitOutcome = { ok: true } | { ok: false; status: number; error: string };
+
+/** KSIS answered: saved, or rejected the data (400/422). Null when KSIS could not take it, so Strapi should. */
+async function submitToKsis(body: string): Promise<SubmitOutcome | null> {
+  try {
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (process.env.KSIS_INTAKE_KEY) headers["X-Intake-Key"] = process.env.KSIS_INTAKE_KEY;
+
+    const response = await fetch(KSIS_SUBMIT_URL, {
+      method: "POST",
+      headers,
+      body,
+      signal: AbortSignal.timeout(KSIS_TIMEOUT_MS),
+      cache: "no-store",
+    });
+    if (response.ok) return { ok: true };
+
+    if (response.status === 400 || response.status === 422) {
+      const payload = (await response.json().catch(() => null)) as { error?: string } | null;
+      return { ok: false, status: 400, error: payload?.error || "Недостасуваат задолжителни полиња." };
+    }
+
+    console.error(`KSIS submit failed with ${response.status}; falling back to Strapi`);
+    return null;
+  } catch (error) {
+    console.error("KSIS submit failed; falling back to Strapi", error);
+    return null;
+  }
+}
+
+async function submitToStrapi(body: string): Promise<SubmitOutcome> {
+  const response = await fetch(`${STRAPI_BASE_URL}/applications/submit`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body,
+    cache: "no-store",
+  });
+  return response.ok ? { ok: true } : { ok: false, status: 502, error: "Неуспешно зачувување на пријавата." };
+}
+
 type ApplicationPayload = {
   ime?: string;
   prezime?: string;
@@ -83,38 +131,30 @@ export async function POST(request: Request) {
       );
     }
 
-    const response = await fetch(`${STRAPI_BASE_URL}/applications/submit`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
+    const payload = JSON.stringify({
+      data: {
+        firstName: ime,
+        lastName: prezime,
+        email,
+        phone: telefon,
+        discordUsername,
+        message: poraka,
+        subjectId,
+        subjectName,
+        prepSessionId,
+        prepSessionTitle,
+        faculty,
+        attendanceText,
+        attendancePreference,
+        coursePrice,
+        referralSource,
+        referredBy,
       },
-      body: JSON.stringify({
-        data: {
-          firstName: ime,
-          lastName: prezime,
-          email,
-          phone: telefon,
-          discordUsername,
-          message: poraka,
-          subjectId,
-          subjectName,
-          prepSessionId,
-          prepSessionTitle,
-          faculty,
-          attendanceText,
-          attendancePreference,
-          coursePrice,
-          referralSource,
-          referredBy,
-        },
-      }),
     });
 
-    if (!response.ok) {
-      return NextResponse.json(
-        { error: "Неуспешно зачувување во Strapi." },
-        { status: 502 },
-      );
+    const outcome = (await submitToKsis(payload)) ?? (await submitToStrapi(payload));
+    if (!outcome.ok) {
+      return NextResponse.json({ error: outcome.error }, { status: outcome.status });
     }
 
     return NextResponse.json({ ok: true });

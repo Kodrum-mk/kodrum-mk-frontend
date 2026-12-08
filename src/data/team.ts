@@ -1,6 +1,6 @@
 /**
  * Copy for /za-nas. The mission and the four advantages are the owner's text from the "За Кодрум" section of
- * src/lib/llms-content.ts; the team (names, roles as written there) is from https://junior.kodrum.mk/za-nas.
+ * src/lib/llms-content.ts; the team (names, roles as written there) is from https://junior.kodrum.mk/za-nas; photos are copied from the junior-kodrum-mk repo (public/team, white background).
  */
 export const ABOUT_MISSION =
   "Кодрум е македонска образовна платформа и центар за испитна подготовка со седиште во Скопје. Нашата мисија е да им помогнеме на студентите да ги положат најпредизвикувачките предмети и испити преку практичен пристап, решавање реални испитни задачи и совладување на клучните техники за колоквиуми.";
@@ -25,12 +25,12 @@ export const ABOUT_ADVANTAGES = [
 ];
 
 export const TEAM = [
-  { name: "Христијан Савески", role: "Senior Cloud Engineer" },
-  { name: "Стефан Савески", role: "Software Engineer" },
-  { name: "Борис Ѓорѓиевски", role: "Software Engineer" },
-  { name: "Петар Христовски", role: "Software Engineer" },
-  { name: "Борјан Димески", role: "Machine Learning Engineer" },
-  { name: "Јован Петровски", role: "Electrical & Software Engineer" },
-  { name: "Дијана Костадинова", role: "Machine Learning Engineer" },
-  { name: "Филип Гавриловски", role: "Software Engineer" },
+  { name: "Христијан Савески", photo: "/team/hristijan.jpg", role: "Senior Cloud Engineer" },
+  { name: "Стефан Савески", photo: "/team/stefan.jpg", role: "Software Engineer" },
+  { name: "Борис Ѓорѓиевски", photo: "/team/boris.jpg", role: "Software Engineer" },
+  { name: "Петар Христовски", photo: "/team/petar.jpg", role: "Software Engineer" },
+  { name: "Борјан Димески", photo: "/team/borjan.jpg", role: "Machine Learning Engineer" },
+  { name: "Јован Петровски", photo: "/team/jovan.jpg", role: "Electrical & Software Engineer" },
+  { name: "Диана Костадинова", photo: "/team/diana.jpg", role: "Machine Learning Engineer" },
+  { name: "Филип Гавриловски", photo: "/team/filip.jpg", role: "Software Engineer" },
 ];

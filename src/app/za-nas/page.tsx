@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { pageMeta } from "@/lib/seo";
 import JsonLd from "@/components/seo/JsonLd";
 import { breadcrumbLd, ORG_ID } from "@/lib/structured";
@@ -37,12 +38,6 @@ const icons = [
   // chat: support
   <path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" />,
 ];
-
-const initials = (name: string) =>
-  name
-    .split(" ")
-    .map((w) => w[0])
-    .join("");
 
 const aboutLd = {
   "@context": "https://schema.org",
@@ -128,19 +123,25 @@ export default function ZaNasPage() {
           {TEAM.map((p, i) => (
             <li key={p.name}>
               <Reveal delay={(i % 4) * 80} className="h-full">
-                <Card className="h-full p-5 text-center sm:p-6">
-                  <span
-                    aria-hidden
-                    className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-teal-lt text-[22px] font-black text-teal-dk"
-                  >
-                    {initials(p.name)}
-                  </span>
-                  <h3 className="mt-4 text-[18px] font-extrabold leading-tight text-ink">
-                    {p.name}
-                  </h3>
-                  <p className="mt-1 text-[15px] leading-snug text-muted">
-                    {p.role}
-                  </p>
+                <Card className="h-full overflow-hidden p-0 text-center">
+                  <div className="relative aspect-square bg-white">
+                    <Image
+                      src={p.photo}
+                      alt={p.name}
+                      fill
+                      sizes="(min-width: 1024px) 280px, 45vw"
+                      quality={90}
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="px-4 pb-5 pt-4">
+                    <h3 className="text-[18px] font-extrabold leading-tight text-ink">
+                      {p.name}
+                    </h3>
+                    <p className="mt-1 text-[15px] font-bold leading-snug text-teal-dk">
+                      {p.role}
+                    </p>
+                  </div>
                 </Card>
               </Reveal>
             </li>

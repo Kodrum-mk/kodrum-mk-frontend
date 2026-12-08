@@ -20,8 +20,8 @@ const navItems: NavItem[] = [
     label: "Приватни часови",
     children: [
       { label: "ФИНКИ", href: "/privatni-casovi-finki" },
-      { label: "ФЕИТ", href: "/privatni-casovi-feit" },
-      { label: "МФС", href: "/privatni-casovi-mfs" },
+      { label: "ФЕИТ", href: null, disabled: true },
+      { label: "МФС", href: null, disabled: true },
     ],
   },
   {

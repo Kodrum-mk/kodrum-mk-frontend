@@ -568,7 +568,28 @@ export function SignupDialog({
               ))}
             </ChoiceGroup>
             {form.referralSource === "friend" && (
-              <div className="mt-4">
+              <div className="mt-4 rounded-2xl border-2 border-yellow bg-yellow-lt/70 p-4">
+                <div
+                  id={`${uid}-referred-by-hint`}
+                  className="mb-3 flex items-start gap-2.5 text-[15px] font-bold leading-snug text-ink"
+                >
+                  <span
+                    aria-hidden
+                    className="mt-0.5 inline-flex shrink-0 items-center rounded-full bg-yellow px-2 py-0.5 text-[12px] font-black text-ink"
+                  >
+                    -10%
+                  </span>
+                  <span>
+                    Ако и пријателот присуствува,{" "}
+                    <strong className="underline decoration-teal decoration-2 underline-offset-2">
+                      двајцата добивате 10% попуст
+                    </strong>
+                    !{" "}
+                    <span className="font-semibold text-body">
+                      (Можеш да го оставиш празно.)
+                    </span>
+                  </span>
+                </div>
                 <label htmlFor={`${uid}-referred-by`} className={labelCls}>
                   Име и презиме на пријателот{" "}
                   <span className="font-semibold text-muted">
@@ -578,14 +599,11 @@ export function SignupDialog({
                 <input
                   id={`${uid}-referred-by`}
                   aria-describedby={`${uid}-referred-by-hint`}
+                  placeholder="пр. Марко Петровски"
                   value={form.referredBy}
                   onChange={(e) => update("referredBy", e.target.value)}
                   className={inputCls}
                 />
-                <p id={`${uid}-referred-by-hint`} className={hintCls}>
-                  Ако и пријателот присуствува, двајцата добивате 10% попуст.
-                  Можеш да го оставиш празно.
-                </p>
               </div>
             )}
             {form.referralSource === "other" && (

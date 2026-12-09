@@ -545,6 +545,21 @@ export function PripremiClient() {
     );
   }, [filtered]);
 
+  const calendarMonths = useMemo(() => {
+    if (availableMonths.length > 0) return availableMonths;
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = now.getMonth();
+    return [
+      {
+        key: toMonthKey(year, month),
+        year,
+        month,
+        label: formatMonthLabel(year, month),
+      },
+    ];
+  }, [availableMonths]);
+
   const selectedEventNotice = selectedEvent
     ? getRegistrationNotice(selectedEvent)
     : null;
@@ -779,12 +794,7 @@ export function PripremiClient() {
             <div className="grid grid-cols-1 lg:grid-cols-[60%_40%] gap-8 items-start">
               {/* Calendars */}
               <div className="space-y-8">
-                {availableMonths.length === 0 && (
-                  <div className="rounded-3xl border-2 border-line bg-white p-6 shadow-[0_24px_50px_-40px_rgba(30,66,74,.6)] text-center text-[17px] font-semibold text-body">
-                    Нема закажано предмети за овој период.
-                  </div>
-                )}
-                {availableMonths.map((monthData) => {
+                {calendarMonths.map((monthData) => {
                   const monthSessions = filtered.filter(
                     (session) =>
                       getSessionRangesForMonth(
@@ -803,10 +813,15 @@ export function PripremiClient() {
                       key={monthData.key}
                       className="rounded-3xl border-2 border-line bg-white p-6 shadow-[0_24px_50px_-40px_rgba(30,66,74,.6)]"
                     >
-                      <div className="mb-6">
+                      <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
                         <h3 className="text-[24px] font-extrabold leading-snug text-ink">
                           {monthData.label}
                         </h3>
+                        {availableMonths.length === 0 && (
+                          <span className="rounded-full border border-yellow/60 bg-yellow-lt px-3 py-1 text-[13px] font-extrabold text-ink">
+                            Датуми наскоро
+                          </span>
+                        )}
                       </div>
 
                       <div className="space-y-1">
@@ -1019,7 +1034,9 @@ export function PripremiClient() {
                   </div>
                 ) : (
                   <p className="text-[16px] text-muted">
-                    Избери датум од календарот за да ги видиш деталите.
+                    {availableMonths.length === 0
+                      ? "Датуми наскоро."
+                      : "Избери датум од календарот за да ги видиш деталите."}
                   </p>
                 )}
               </div>

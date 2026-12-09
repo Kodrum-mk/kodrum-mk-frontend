@@ -10,6 +10,7 @@ import type {
   ReferralSource,
   SignupFormState,
 } from "@/types";
+import { SelectDropdown } from "@/components/ui/SelectDropdown";
 import { cn } from "@/utils/cn";
 import {
   formatAttendanceSchedule,
@@ -400,44 +401,25 @@ export function SignupDialog({
             <label htmlFor={`${uid}-subject`} className={labelCls}>
               Предмет *
             </label>
-            <div className="relative">
-              <select
-                id={`${uid}-subject`}
-                value={subjectId}
-                onChange={(event) => {
-                  setSubjectId(event.target.value);
-                  setError(null);
-                }}
-                className={cn(inputCls, "appearance-none pr-12")}
-              >
-                <option value="" disabled>
-                  Избери предмет…
-                </option>
-                {groups.map(([faculty, list]) => (
-                  <optgroup key={faculty} label={faculty}>
-                    {list.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.title}
-                      </option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
-              <svg
-                viewBox="0 0 24 24"
-                className="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted"
-                fill="none"
-                aria-hidden
-              >
-                <path
-                  d="m6 9 6 6 6-6"
-                  stroke="currentColor"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </div>
+            <SelectDropdown
+              id={`${uid}-subject`}
+              value={subjectId}
+              onChange={(nextId) => {
+                setSubjectId(nextId);
+                setError(null);
+              }}
+              placeholder="Избери предмет…"
+              searchPlaceholder="Пребарај предмет…"
+              disabled={sessions.length === 0}
+              groups={groups.map(([faculty, list]) => ({
+                label: faculty,
+                options: list.map((s) => ({
+                  value: s.id,
+                  label: s.title,
+                  sublabel: s.datesLabel || s.startDate,
+                })),
+              }))}
+            />
             {session && (
               <p className={hintCls}>
                 {session.faculty} · Почнува:{" "}

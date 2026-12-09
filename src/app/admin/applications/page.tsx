@@ -1,14 +1,6 @@
-import { ApplicationsAdmin } from "@/components/admin/ApplicationsAdmin";
-import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Админ | Кодрум",
-  robots: {
-    index: false,
-    follow: false,
-  },
-};
-
+// Applications are managed in KSIS now.
 export default function ApplicationsAdminPage() {
-  return <ApplicationsAdmin />;
+  redirect("https://ksis.kodrum.dev/exam-preparations/applications");
 }

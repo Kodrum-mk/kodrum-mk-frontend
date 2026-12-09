@@ -39,6 +39,7 @@ type StrapiSubject = {
   examDate?: string;
   duration?: string;
   hasGapDays?: boolean;
+  hasOnlineCourse?: boolean;
   scheduleBlocks?: StrapiScheduleBlock[] | null;
   price?: number;
   spotsLeft?: number;
@@ -335,6 +336,7 @@ function mapSubjectToPrepSession(
     days: days && days > 0 ? days : undefined,
     price: subject.price ?? 2500,
     spotsLeft: subject.spotsLeft ?? 10,
+    hasOnlineCourse: Boolean(subject.hasOnlineCourse),
     level: "Почетник",
     status: "Запишување во тек",
     format: "Онлајн или физички",

@@ -96,12 +96,16 @@ function learningModes(session: PrepSession): ModeOption[] {
       coursePrice:
         session.price != null ? String(session.price) : "Цената не е достапна",
     },
-    {
-      value: "course",
-      title: "Онлајн Курс за Предметот",
-      price: formatMkd(ONLINE_COURSE_PRICE),
-      coursePrice: String(ONLINE_COURSE_PRICE),
-    },
+    ...(session.hasOnlineCourse
+      ? [
+          {
+            value: "course" as const,
+            title: "Онлајн Курс за Предметот",
+            price: formatMkd(ONLINE_COURSE_PRICE),
+            coursePrice: String(ONLINE_COURSE_PRICE),
+          },
+        ]
+      : []),
     {
       value: "private",
       title: "Приватни Часови",
@@ -309,7 +313,10 @@ export function SignupDialog({
           return "Напишете како слушнавте за нас.";
         return null;
       case "mode":
-        return form.learningMode ? null : "Изберете начин на учење.";
+        return session &&
+          learningModes(session).some((m) => m.value === form.learningMode)
+          ? null
+          : "Изберете начин на учење.";
       default:
         return null;
     }

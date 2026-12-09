@@ -44,6 +44,7 @@ export interface PrepSession {
   price?: number;
   spotsLeft: number;
   totalSpots?: number;
+  hasOnlineCourse?: boolean;
   level: string;
   status: string;
   format: string;

@@ -358,6 +358,7 @@ export function SignupDialog({
           faculty: session.faculty,
           attendancePreference: form.attendancePreference,
           attendanceText: `${online ? "онлајн" : "физичко присуство"}, ${formatAttendanceSchedule(session)}`,
+          learningMode: form.learningMode || "prep",
           coursePrice: mode.coursePrice,
           referralSource: referralSourceLabel(form),
           referredBy:

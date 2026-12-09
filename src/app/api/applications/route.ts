@@ -64,6 +64,7 @@ type ApplicationPayload = {
   faculty?: string;
   attendanceText?: string;
   attendancePreference?: string;
+  learningMode?: string;
   coursePrice?: string;
   referralSource?: string;
   referredBy?: string;
@@ -98,6 +99,7 @@ export async function POST(request: Request) {
     const faculty = getString(body.faculty);
     const attendanceText = getString(body.attendanceText);
     const attendancePreference = getString(body.attendancePreference);
+    const learningMode = getString(body.learningMode);
     const coursePrice = getString(body.coursePrice);
     const referralSource = getString(body.referralSource);
     const referredBy = getString(body.referredBy);
@@ -152,6 +154,7 @@ export async function POST(request: Request) {
         faculty,
         attendanceText,
         attendancePreference,
+        learningMode,
         coursePrice,
         referralSource,
         referredBy,

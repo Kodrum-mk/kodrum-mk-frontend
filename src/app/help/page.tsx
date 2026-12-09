@@ -1,92 +1,121 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { pageMeta } from "@/lib/seo";
 import JsonLd from "@/components/seo/JsonLd";
 import { breadcrumbLd } from "@/lib/structured";
-import { Book, CreditCard, Users, HelpCircle, Search } from "lucide-react";
+import { Book, CalendarDays, CreditCard, MonitorPlay } from "lucide-react";
 import Arrow from "@/components/ui/Arrow";
-import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import Reveal from "@/components/ui/Reveal";
 import SectionHeading from "@/components/ui/SectionHeading";
+import ContactButtons from "@/components/contact/ContactButtons";
+import { FINKI_STEPS } from "@/data/finkiSubjects";
+import { CPP_FAQ } from "@/data/faq";
 
 export const metadata: Metadata = pageMeta({
-  title: "Help Center",
+  title: "Помош: закажување часови, припреми и плаќање",
   description:
-    "Пронајди одговори на честите прашања или добиј помош директно од нашиот тим.",
+    "Како се закажува приватен час, како се пријавуваш за припрема, како изгледа онлајн наставата и како се плаќа во Кодрум.",
   path: "/help",
 });
 
-const topics = [
+// Answers reuse the FAQ wording so the two pages never disagree.
+const answer = (q: string) => CPP_FAQ.find((f) => f.q === q)?.a ?? "";
+
+type Topic = {
+  Icon: typeof Book;
+  title: string;
+  points: string[];
+  links: { label: string; href: string }[];
+};
+
+/** Draft built only from facts already on the site (FAQ, steps, signup form); the owner should review it. */
+const topics: Topic[] = [
   {
     Icon: Book,
-    title: "Започнување",
-    articles: [
-      "Како да се регистрирам?",
-      "Која платформа да изберам?",
-      "Прв курс",
+    title: "Закажување приватен час",
+    points: FINKI_STEPS.map((s) => `${s.title}: ${s.text}`),
+    links: [
+      { label: "Предмети за ФИНКИ", href: "/pripremi?fakultet=finki" },
+      { label: "Контакт", href: "/kontakt" },
     ],
   },
   {
+    Icon: CalendarDays,
+    title: "Пријава за припрема",
+    points: [
+      "Отвори ја страницата Припреми, избери ја припремата по твојот предмет и кликни „Пријави се“.",
+      "Во формата внеси ги твоите податоци и Discord корисничко име. Ќе те контактираме со потврда и детали.",
+      answer("Каков е распоредот на припремата?"),
+      answer("Каде се одржуваат физичките припреми?"),
+    ],
+    links: [{ label: "Активни предмети и календар", href: "/pripremi" }],
+  },
+  {
+    Icon: MonitorPlay,
+    title: "Онлајн настава",
+    points: [
+      answer("Дали можам да посетувам припрема онлајн?"),
+      "Онлајн часовите се одвиваат преку видео повик, со дигитална табла и споделување екран.",
+      "Во нашата Discord заедница ги добиваш новостите и можеш да поставиш прашање.",
+    ],
+    links: [{ label: "Често поставувани прашања", href: "/cpp" }],
+  },
+  {
     Icon: CreditCard,
-    title: "Плаќање",
-    articles: ["Методи за плаќање", "Повраток на средства", "Фактури"],
-  },
-  {
-    Icon: Users,
-    title: "Мојот профил",
-    articles: ["Промена на лозинка", "Профилни информации", "Нотификации"],
-  },
-  {
-    Icon: HelpCircle,
-    title: "Технички проблеми",
-    articles: ["Видеото не се пушта", "Проблем со пријавување", "Бавна брзина"],
+    title: "Плаќање и откажување",
+    points: [
+      answer("Кога е плаќањето?"),
+      answer("Дали можам да се откажам по запишување?"),
+      answer("Дали постои попуст за студенти?"),
+    ],
+    links: [{ label: "Промо пакети", href: "/promo-paketi" }],
   },
 ];
 
 export default function HelpPage() {
   return (
     <>
-      <JsonLd data={breadcrumbLd("Help Center", "/help")} />
+      <JsonLd data={breadcrumbLd("Помош", "/help")} />
       <div className="u-wrap pb-20 pt-6 sm:pt-10">
         <SectionHeading
           as="h1"
-          title="Help Center"
-          intro="Добро дошол! Пронајди одговори или стапи во контакт со нашата поддршка."
-          className="mb-6 max-w-2xl"
+          title="Помош"
+          intro="Сè што треба да знаеш за закажување часови, пријава за припрема, онлајн наставата и плаќањето. Ако не најдеш одговор, пиши ни."
+          className="mb-10 max-w-2xl"
         />
-        <div className="relative mx-auto mb-12 max-w-2xl">
-          <Search
-            className="absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            aria-label="Пребарај помош"
-            placeholder="Пребарај помош..."
-            className="w-full rounded-full border-2 border-line bg-white py-4 pl-14 pr-5 text-[17px] text-ink shadow-[0_12px_32px_-22px_rgba(30,66,74,.5)] outline-none transition placeholder:text-muted/70 focus:border-teal focus:ring-4 focus:ring-teal/20"
-          />
-        </div>
 
-        <div className="mb-16 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
+        <div className="mb-16 grid grid-cols-1 gap-5 md:grid-cols-2">
           {topics.map((topic, i) => (
             <Reveal key={topic.title} delay={i * 80}>
-              <Card className="h-full">
-                <span
-                  aria-hidden
-                  className="mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-teal-lt text-teal-dk"
-                >
-                  <topic.Icon className="h-6 w-6" />
-                </span>
-                <h2 className="mb-4 text-[21px] font-extrabold text-ink">
-                  {topic.title}
-                </h2>
-                <ul className="space-y-1">
-                  {topic.articles.map((a) => (
-                    <li key={a}>
-                      <button className="flex w-full items-center gap-2 rounded-xl px-2 py-2 text-left text-[16px] font-semibold text-body transition hover:bg-paper-2 hover:text-teal-dk">
-                        <Arrow className="h-4 w-4 shrink-0 text-teal" />
-                        {a}
-                      </button>
+              <Card as="section" className="h-full sm:p-8">
+                <div className="mb-4 flex items-center gap-3">
+                  <span
+                    aria-hidden
+                    className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-teal-lt text-teal-dk"
+                  >
+                    <topic.Icon className="h-6 w-6" />
+                  </span>
+                  <h2 className="text-[21px] font-extrabold text-ink">{topic.title}</h2>
+                </div>
+                <ul className="space-y-2.5">
+                  {topic.points.filter(Boolean).map((p) => (
+                    <li key={p} className="flex gap-2.5 text-[16px] leading-relaxed text-body">
+                      <span aria-hidden className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-teal" />
+                      {p}
+                    </li>
+                  ))}
+                </ul>
+                <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2">
+                  {topic.links.map((l) => (
+                    <li key={l.href}>
+                      <Link
+                        href={l.href}
+                        className="inline-flex items-center gap-1.5 text-[16px] font-extrabold text-teal-dk underline-offset-4 hover:underline"
+                      >
+                        {l.label}
+                        <Arrow className="h-4 w-4" />
+                      </Link>
                     </li>
                   ))}
                 </ul>
@@ -97,15 +126,12 @@ export default function HelpPage() {
 
         <Card tone="yellow" className="mx-auto max-w-3xl text-center sm:p-10">
           <h2 className="mb-2 text-[24px] font-extrabold text-ink">
-            Не ти одговара ниедна статија?
+            Не го најде одговорот?
           </h2>
           <p className="mb-6 text-[17px] text-body">
-            Нашиот тим за поддршка е секогаш тука да ти помогне.
+            Јави ни се или пиши ни, ќе ти одговориме на македонски.
           </p>
-          <Button href="/kontakt" variant="yellow" size="lg">
-            Контактирај нè
-            <Arrow className="h-5 w-5" />
-          </Button>
+          <ContactButtons className="justify-center" />
         </Card>
       </div>
     </>

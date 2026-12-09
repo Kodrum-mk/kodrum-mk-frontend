@@ -1,26 +1,28 @@
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
 import { Hero } from "@/components/home/Hero";
+import { HeroOffers } from "@/components/home/HeroOffers";
 import { CoursesPreview } from "@/components/home/CoursesPreview";
 import { PrepSection } from "@/components/home/PrepSection";
 import { InfoSection } from "@/components/home/InfoSection";
 
 export const metadata: Metadata = pageMeta({
-  title: "Кодрум – Приватни часови и испитна подготовка за студенти (ФИНКИ)",
+  title: "Кодрум – Приватни часови и испитна подготовка ФИНКИ",
   description:
-    "Професионални приватни часови и испитна подготовка за студенти од ФИНКИ, ФЕИТ, МФС и Економски. Индивидуални и групни часови за СП, ООП, АПС, Калкулус 1 и бази во Скопје и онлајн.",
+    "Приватни часови и испитна подготовка за студенти од ФИНКИ, ФЕИТ, МФС и Економски: СП, ООП, АПС, Калкулус и бази. Во Скопје и онлајн, во мали групи.",
   path: "/",
 });
 
-// PrepSection reads Strapi on every request (no-store); declared so the build does not try to prerender it.
-export const dynamic = "force-dynamic";
+// PrepSection reads Strapi through a 60 s cache, so the page is rebuilt at most once a minute and served from the CDN.
+export const revalidate = 60;
 
 export default function HomePage() {
   return (
     <>
       <Hero />
-      <CoursesPreview />
+      <HeroOffers />
       <PrepSection />
+      <CoursesPreview />
       <InfoSection />
     </>
   );

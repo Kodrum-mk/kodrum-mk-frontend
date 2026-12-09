@@ -39,6 +39,8 @@ export interface PrepSession {
   datesLabel?: string;
   examDate?: string;
   duration?: string | null;
+  /** Number of class days, when Strapi gives one (schedule blocks or a numeric duration). */
+  days?: number;
   price?: number;
   spotsLeft: number;
   totalSpots?: number;
@@ -54,17 +56,22 @@ export type ReferralSource =
   | "returning"
   | "other";
 
+/** The "Начин на учење" choice on the last step of the signup form. */
+export type LearningMode = "prep" | "course" | "private";
+
 export interface SignupFormState {
   ime: string;
   prezime: string;
   email: string;
   telefon: string;
+  /** Asked only when attendancePreference is "online". */
   discordUsername: string;
   attendancePreference: "online" | "physical";
   referralSource: ReferralSource | "";
   referralSourceOther: string;
+  /** Optional friend's name, asked only when referralSource is "friend" (10% off for both if the friend attends). */
   referredBy: string;
-  poraka: string;
+  learningMode: LearningMode | "";
 }
 
 export interface PromoPackage {

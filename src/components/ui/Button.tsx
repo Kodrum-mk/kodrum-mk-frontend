@@ -7,7 +7,7 @@ import { cn } from "@/utils/cn";
  * With `href` it renders a link (external links open in a new tab), otherwise a <button>.
  */
 const base =
-  "inline-flex items-center justify-center gap-2 font-black tracking-wide transition outline-none focus-visible:ring-4 focus-visible:ring-teal/30 disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex items-center justify-center gap-2 font-black tracking-wide transition outline-none focus-visible:ring-4 focus-visible:ring-teal-dk focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60";
 
 const variants = {
   yellow:

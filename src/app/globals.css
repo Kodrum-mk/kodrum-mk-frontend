@@ -9,7 +9,7 @@
 
   --color-ink: #1e424a; /* headings */
   --color-body: #41595f;
-  --color-muted: #6e858a;
+  --color-muted: #5a7075;
 
   --color-teal: #008081; /* primary */
   --color-teal-dk: #00696a;
@@ -52,6 +52,12 @@
   html {
     scroll-behavior: smooth;
     overflow-x: clip;
+  }
+
+  /* Visible keyboard focus everywhere a component sets no ring of its own (teal-dk on white is about 6:1). */
+  :focus-visible {
+    outline: 3px solid var(--color-teal-dk);
+    outline-offset: 2px;
   }
 
   body {
@@ -132,7 +138,21 @@
   animation: step-in 0.35s cubic-bezier(0.2, 0.7, 0.3, 1) both;
 }
 
-/* Marquee on the home page (framer-motion drives it; this only disables it for reduced motion). */
+/* Marquee on the home page (CoursesPreview): three copies of the row, so one third is exactly one loop. */
+@keyframes marquee {
+  to {
+    transform: translateX(-33.3333%);
+  }
+}
+.marquee {
+  animation: marquee 60s linear infinite;
+}
+.marquee.is-paused,
+.marquee-wrap:hover .marquee,
+.marquee-wrap:focus-within .marquee {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -144,6 +164,9 @@
   .reveal {
     opacity: 1 !important;
   }
+  .marquee {
+    animation: none !important;
+  }
 }
 
 /* Cookie notice visible: lift the floating contact button above it (set by CookieNotice). */
@@ -153,5 +176,11 @@ html[data-cookie-notice] .contact-fab {
 @media (min-width: 640px) {
   html[data-cookie-notice] .contact-fab {
     bottom: 6.5rem;
+  }
+}
+/* Wide enough for the centred notice (max 48rem) and the button side by side: put the button on the notice's line. */
+@media (min-width: 1100px) {
+  html[data-cookie-notice] .contact-fab {
+    bottom: 2rem;
   }
 }

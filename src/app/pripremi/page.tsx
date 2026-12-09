@@ -10,14 +10,14 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import { PRIPREMI_FAQ } from "@/data/faq";
 
 export const metadata: Metadata = pageMeta({
-  title: "Припреми",
+  title: "Припреми за испити ФИНКИ, ФЕИТ, МФС",
   description:
-    "Активни припремни сесии за испити по факултет. Во живо, онлајн и хибридни формати.",
+    "Активни испитни припреми по факултет: термини, цени и слободни места. Во живо во Скопје или онлајн, 2–3 часа дневно.",
   path: "/pripremi",
 });
 
-// Strapi is read on every request (the loader uses no-store); declared so the build does not try to prerender it.
-export const dynamic = "force-dynamic";
+// The structured-data copy of the sessions comes through a 60 s cache; the list itself is fetched in the browser.
+export const revalidate = 60;
 
 export default async function PripremiPage() {
   // the list on the page is fetched in the browser; this copy is only for the structured data
@@ -30,8 +30,8 @@ export default async function PripremiPage() {
       <div className="u-wrap pt-6 sm:pt-10">
         <SectionHeading
           as="h1"
-          title="Активни припреми"
-          intro="Прелистај ги тековно достапните припремни сесии за различни факултети и предмети, и провери ги идните термини во календарот подолу."
+          title="Активни предмети"
+          intro="Прелистај ги тековно достапните предмети за различни факултети, и провери ги идните термини во календарот подолу."
           className="max-w-3xl"
         />
       </div>

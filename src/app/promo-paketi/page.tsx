@@ -8,9 +8,9 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import { PROMO_FAQ } from "@/data/faq";
 
 export const metadata: Metadata = pageMeta({
-  title: "Промо пакети",
+  title: "Промо пакети и попусти за испитна подготовка",
   description:
-    "Специјални промо понуди, комбинирани пакети и попусти за испитна подготовка.",
+    "Комбинирани пакети и попусти за испитна подготовка: земи два предмета и плаќај помалку, или доведи пријател.",
   path: "/promo-paketi",
 });
 

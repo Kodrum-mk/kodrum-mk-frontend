@@ -131,6 +131,12 @@ export async function POST(request: Request) {
       );
     }
 
+    // Local runs point at the production KSIS and Strapi; never create real applications from them. Vercel sets VERCEL=1.
+    if (!process.env.VERCEL) {
+      console.info("[applications] dry run, not sent to KSIS or Strapi:", { subjectName, prepSessionTitle });
+      return NextResponse.json({ ok: true, dryRun: true });
+    }
+
     const payload = JSON.stringify({
       data: {
         firstName: ime,

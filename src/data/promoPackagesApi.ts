@@ -107,11 +107,13 @@ export async function loadPromoPackages(signal?: AbortSignal): Promise<PromoPack
 
     return { packages, source: "strapi" };
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Неуспешно вчитување на промо пакетите.";
+    if (!signal?.aborted) console.error("Failed to load promo packages from Strapi", error);
+    // Visitors see a plain Macedonian message, never the technical error.
     return {
       packages: fallbackPromoPackages,
       source: "fallback",
-      errorMessage: message,
+      errorMessage:
+        "Моментално не можеме да ги вчитаме актуелните промо пакети. За тековните понуди пиши ни на Viber/WhatsApp или Instagram.",
     };
   }
 }

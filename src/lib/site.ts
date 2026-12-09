@@ -13,10 +13,10 @@ export const SITE_URL = (process.env.SITE_URL || "https://kodrum.mk").replace(
 export const SITE_NAME = "Кодрум";
 export const SITE_NAME_LATIN = "Kodrum";
 export const SITE_TITLE =
-  "Кодрум – Приватни часови и испитна подготовка за студенти (ФИНКИ)";
+  "Кодрум – Приватни часови и испитна подготовка ФИНКИ";
 export const SITE_TAGLINE = "Испитна подготовка за студенти";
 export const SITE_DESCRIPTION =
-  "Професионални приватни часови и испитна подготовка за студенти од ФИНКИ, ФЕИТ, МФС и Економски. Индивидуални и групни часови за СП, ООП, АПС, Калкулус и програмирање во Скопје и онлајн.";
+  "Приватни часови и испитна подготовка за студенти од ФИНКИ, ФЕИТ, МФС и Економски: СП, ООП, АПС, Калкулус и бази. Во Скопје и онлајн, во мали групи.";
 
 /** Viber and WhatsApp use the same number. */
 export const PHONE = {
@@ -54,6 +54,9 @@ export const SOCIALS: { id: SocialId; label: string; href: string }[] = [
 
 /** Kodrum Junior, the courses for children and teenagers. */
 export const JUNIOR_URL = "https://junior.kodrum.mk";
+
+/** The online courses platform, linked as «Курсеви». */
+export const COURSES_URL = "https://ecourses.kodrum.com/";
 
 export const DISCORD_URL = SOCIALS.find((s) => s.id === "discord")!.href;
 

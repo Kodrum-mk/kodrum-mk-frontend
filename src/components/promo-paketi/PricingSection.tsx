@@ -167,7 +167,7 @@ export function PricingSection() {
                     {/* Courses */}
                     <div className="mb-6">
                       <h4 className="mb-3 text-[13px] font-black uppercase tracking-[.14em] text-muted">
-                        Вклучени припреми:
+                        Вклучени предмети:
                       </h4>
                       <ul className="space-y-2.5">
                         {card.courses.map((c) => (

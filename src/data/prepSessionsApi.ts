@@ -276,9 +276,11 @@ function mapSubjectToPrepSession(
   let durationStr: string;
   let startDateIso: string | undefined;
   let endDateIso: string | undefined;
+  let days: number | undefined;
 
   if (usesBlocks) {
     const totalDays = dateBlocks.reduce((sum, block) => sum + block.days, 0);
+    days = totalDays;
     let summary = formatDays(totalDays);
     if (dateBlocks.length > 1) {
       summary += ` (${formatBlockCount(dateBlocks.length)})`;
@@ -290,6 +292,9 @@ function mapSubjectToPrepSession(
     endDateIso = dateBlocks[dateBlocks.length - 1].endIso;
   } else {
     let legacyDuration = subject.duration?.trim();
+    // "5" or "4 дена x 3 часа": the leading number is the day count
+    const leadingDays = legacyDuration?.match(/^(\d+)/);
+    if (leadingDays) days = parseInt(leadingDays[1], 10);
     if (legacyDuration && /^\d+$/.test(legacyDuration)) {
       legacyDuration += " денови";
     }
@@ -320,13 +325,14 @@ function mapSubjectToPrepSession(
     endDateIso,
     startDate: startDateIso
       ? formatMacedonianDate(startDateIso)
-      : "Непознат датум",
+      : "Наскоро",
     dateBlocks: usesBlocks ? dateBlocks : undefined,
     datesLabel: usesBlocks
       ? dateBlocks.map((block) => block.label).join(", ")
       : undefined,
     examDate: subject.examDate ? formatMacedonianDate(subject.examDate) : undefined,
     duration: durationStr,
+    days: days && days > 0 ? days : undefined,
     price: subject.price ?? 2500,
     spotsLeft: subject.spotsLeft ?? 10,
     level: "Почетник",
@@ -365,6 +371,13 @@ export function getPrepDataSourcePreference(): "strapi" | "mock" {
   return PREP_SOURCE === "mock" ? "mock" : "strapi";
 }
 
+// The browser always asks Strapi afresh (seat counts); on the server the answer is cached for 60 s so the
+// pages built from it can be served from the CDN instead of being rendered on every request.
+const STRAPI_FRESHNESS: RequestInit =
+  typeof window === "undefined"
+    ? { next: { revalidate: 60 } }
+    : { cache: "no-store" };
+
 export async function fetchPrepSessionsFromStrapi(
   signal?: AbortSignal,
 ): Promise<PrepSession[]> {
@@ -374,7 +387,7 @@ export async function fetchPrepSessionsFromStrapi(
   try {
     response = await fetch(url, {
       method: "GET",
-      cache: "no-store",
+      ...STRAPI_FRESHNESS,
       signal,
     });
   } catch (error) {
@@ -395,13 +408,8 @@ export async function fetchPrepSessionsFromStrapi(
   }
 
   const payload = (await response.json()) as unknown;
-  const sessions = normalizeActivePrepSession(payload);
-
-  if (sessions.length === 0) {
-    throw new Error("Strapi returned no subjects for active prep session");
-  }
-
-  return sessions;
+  // An empty list is normal between exam periods; callers show a "no preps yet" state.
+  return normalizeActivePrepSession(payload);
 }
 
 // fetch rejects with a DOMException rather than an Error, so match on the name
@@ -429,7 +437,7 @@ export async function loadPrepSessions(
     return {
       sessions: [],
       source: "fallback",
-      errorMessage: "System is in mock mode and data has not been loaded.",
+      errorMessage: "Припремите моментално не се вчитуваат (тест режим).",
     };
   }
 

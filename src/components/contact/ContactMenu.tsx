@@ -83,7 +83,7 @@ export default function ContactMenu() {
         aria-expanded={open}
         aria-controls="contact-panel"
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex items-center gap-2.5 rounded-full bg-teal py-3 pl-4 pr-5 text-[15px] font-black text-white shadow-[0_12px_28px_-10px_rgba(0,105,106,.7),0_4px_0_var(--color-teal-dk)] outline-none transition hover:translate-y-0.5 focus-visible:ring-4 focus-visible:ring-teal/30"
+        className="inline-flex items-center gap-2.5 rounded-full bg-teal py-3 pl-4 pr-5 text-[15px] font-black text-white shadow-[0_12px_28px_-10px_rgba(0,105,106,.7),0_4px_0_var(--color-teal-dk)] outline-none transition hover:translate-y-0.5 focus-visible:ring-4 focus-visible:ring-teal-dk focus-visible:ring-offset-2"
       >
         <ContactIcon name="chat" className="h-5 w-5" />
         Контакт
